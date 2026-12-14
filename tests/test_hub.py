@@ -181,6 +181,215 @@ class DemoTest(unittest.TestCase):
             [e["name"] for e in item["relations"] if e["label"] == "报表引用"],
         )
 
+    def extract_sample(self, kind, name):
+        return self.post(
+            "extract",
+            format=kind,
+            name="运营中心",
+            content=(EXAMPLES / name).read_text(),
+        )
+
+    def accept_candidate(self, candidate):
+        body = {**candidate, "owner": "陈明"}
+        body.pop("warnings", None)
+        key = self.post("proposals", **body)["id"]
+        self.post("review/" + key, action="approve")
+
+    def test_finereport_multiple_datasets(self):
+        r = self.extract_sample("FineReport", "finereport.cpt")
+        self.assertEqual(len(r["candidates"]), 2)
+        amount, orders = r["candidates"]
+        self.assertEqual(amount["name"], "渠道支付金额")
+        self.assertEqual(orders["provenance"]["dataset"], "渠道订单分析")
+        self.assertIn("分渠道成交额", amount["aliases"])
+        for c in r["candidates"]:
+            self.accept_candidate(c)
+        refs = [
+            e
+            for e in self.state()["edges"]
+            if e["src"].startswith("fr_") and e["label"] == "报表引用"
+        ]
+        self.assertEqual(len(refs), 2)
+        self.assertEqual(refs[0]["dst"], refs[1]["dst"])
+
+    def test_finebi_dataset(self):
+        amount, users = self.extract_sample("FineBI", "finebi.json")["candidates"]
+        self.assertEqual(amount["formula"], "SUM(pay_amount)")
+        self.assertEqual(users["formula"], "COUNT(DISTINCT user_id)")
+        self.assertEqual(amount["time_field"], "pay_time")
+        self.assertEqual(amount["dimension_columns"], {"销售渠道": "channel"})
+        self.assertEqual(self.context("有效交易额")["status"], "no_match")
+        self.accept_candidate(amount)
+        r = self.context("有效交易额")["items"][0]
+        self.assertEqual(r["dimension_fields"]["销售渠道"], "dwd.payment.channel")
+        self.assertIn(
+            "dataset", [e["kind"] for e in r["relations"] if e["label"] == "数据集引用"]
+        )
+
+    def test_smartbi_topics(self):
+        for kind in ("SmartBI", "SmartBI业务主题"):
+            r = self.extract_sample(kind, "smartbi-topic.json")
+            self.assertEqual(
+                r["candidates"][0]["origin"], "SmartBI业务主题 · 交易经营主题"
+            )
+        for a in r["candidates"]:
+            self.accept_candidate(a)
+        r = self.context("主题成交额")["items"][0]
+        self.assertIn(
+            "交易经营主题", [e["name"] for e in r["relations"] if e["kind"] == "topic"]
+        )
+        self.assertEqual(
+            len([a for a in self.state()["assets"] if a["kind"] == "topic"]), 1
+        )
+        self.assertEqual(self.context("交易经营主题有哪些指标")["matched_count"], 2)
+        self.assertEqual(self.context("交易经营主题的主题订单量")["matched_count"], 1)
+
+    def test_unbound_dimension(self):
+        c = self.extract_sample("FineBI", "finebi.json")["candidates"][0]
+        c.pop("warnings")
+        c["dimension_columns"]["销售渠道"] = "wrong_column"
+        self.post("proposals", 422, **c, owner="陈明")
+
+    def test_log_import_and_approval(self):
+        r = self.extract_sample("SQL日志", "sql-history.csv")
+        self.assertEqual(r["skipped"], 2)
+        self.assertEqual(r["stats"]["accepted"], 3)
+        self.assertEqual(r["stats"]["duplicates"], 1)
+        self.assertEqual(r["stats"]["unique"], 2)
+        c = r["candidates"][0]
+        self.assertFalse(c["register_usage"])
+        self.assertEqual(c["provenance"]["frequency"], 2)
+        self.assertNotIn("华北", json.dumps(r, ensure_ascii=False))
+        self.assertEqual(c["filters"], "region = ?")
+        c.pop("warnings")
+        c.update(owner="陈明", unit="元")
+        self.post("proposals", 422, **c)
+        c.update(filters="", grain="日", description="在选定渠道汇总订单支付金额")
+        self.accept_candidate(c)
+        a = self.asset(c["code"])
+        self.assertEqual(a["provenance"]["frequency"], 2)
+        self.assertFalse(
+            any(
+                e["src"] == a["code"] and e["label"] == "服务引用"
+                for e in self.state()["edges"]
+            )
+        )
+
+    def test_history_dialects_formats_and_privacy(self):
+        for dialect in ("mysql", "postgres", "hive", "starrocks", "clickhouse"):
+            q = "SELECT SUM(pay_amount) AS rec FROM dwd.payment WHERE region='hidden-value' AND user_id=998012 /* private-comment */"
+            doc = json.dumps({"query_text": q, "user": "hidden-user"})
+            for content in [
+                q + ";",
+                "sql_text\tuser\n" + q + "\thidden-user",
+                doc + "\ninvalid\n" + doc,
+                json.dumps([{"sql": q}]),
+            ]:
+                result = self.post(
+                    "extract",
+                    format="SQL日志",
+                    name="测试",
+                    dialect=dialect,
+                    content=content,
+                )
+                self.assertEqual(len(result["candidates"]), 1)
+                for forbidden in (
+                    "hidden-value",
+                    "hidden-user",
+                    "998012",
+                    "private-comment",
+                ):
+                    self.assertNotIn(forbidden, json.dumps(result))
+        self.assertNotIn("hidden-value", json.dumps(self.state()))
+
+    def test_history_skips_invalid_records(self):
+        inputs = [
+            {"query": "SELECT SUM("},
+            {"sql": "SELECT COUNT(1) AS n FROM dwd.payment"},
+            {"sql": "DELETE FROM a"},
+            {"sql": "select * from dwd.payment"},
+            {"sql": "SELECT SUM(${field}) FROM dwd.payment"},
+        ]
+        r = self.post(
+            "extract", format="SQL日志", content=json.dumps(inputs), name="测试"
+        )
+        self.assertEqual(r["skipped"], 4)
+        self.assertEqual(r["candidates"][0]["formula"], "COUNT(*)")
+        self.post("session", role="viewer")
+        self.post(
+            "extract", 403, format="SQL日志", content=json.dumps(inputs), name="测试"
+        )
+
+    def test_repeated_codes_and_truncation(self):
+        rows = [f"SELECT SUM(a{i}) AS total FROM x" for i in range(102)]
+        r = self.post("extract", format="SQL日志", name="测试", content="\n".join(rows))
+        self.assertEqual(r["stats"]["truncated"], 2)
+        self.assertEqual(len(r["candidates"]), 100)
+        self.assertTrue(
+            any("相同指标编码" in w for w in r["candidates"][0]["warnings"])
+        )
+
+    def test_topic_from_detail_sql(self):
+        data = {
+            "subject": {
+                "name": "支付主题",
+                "sql": "SELECT channel, order_id FROM dwd.payment p WHERE p.pay_status='SUCCESS'",
+                "measures": [
+                    {
+                        "name": "订单数量",
+                        "code": "paid_rows",
+                        "column": "order_id",
+                        "aggregation": "COUNT_DISTINCT",
+                        "unit": "笔",
+                    }
+                ],
+            }
+        }
+        rec = self.post(
+            "extract", format="SmartBI", name="交易中心", content=json.dumps(data)
+        )["candidates"][0]
+        self.assertEqual(rec["origin"], "SmartBI业务主题 · 支付主题")
+        self.assertIn("SUCCESS", rec["filters"])
+        self.assertEqual(rec["sources"], ["dwd.payment"])
+        self.accept_candidate(rec)
+
+    def test_audit_exports(self):
+        query = "SELECT SUM(pay_amount) AS gross FROM dwd.payment"
+        for dialect, content in [
+            (
+                "starrocks",
+                "[query] |State=OK|Stmt="
+                + query
+                + "|Digest=abc\n[query] |State=ERR|Stmt="
+                + query,
+            ),
+            (
+                "postgres",
+                "2026-03-01 LOG: duration: 123 ms statement: "
+                + query
+                + "\n2026-03-02 LOG: checkpoint complete",
+            ),
+            (
+                "clickhouse",
+                json.dumps(
+                    [
+                        {"type": "QueryStart", "query": query},
+                        {"type": "QueryFinish", "query": query},
+                    ]
+                ),
+            ),
+        ]:
+            r = self.post(
+                "extract",
+                format="SQL日志",
+                name="交易中心",
+                dialect=dialect,
+                content=content,
+            )
+            self.assertEqual(r["skipped"], 1)
+            self.assertEqual(r["candidates"][0]["provenance"]["frequency"], 1)
+            self.assertEqual(r["candidates"][0]["sources"], ["dwd.payment"])
+
     def test_rules(self):
         d = example("attribution.json")
         result = self.post("agent/attribution", **d)

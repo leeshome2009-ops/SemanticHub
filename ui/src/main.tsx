@@ -75,9 +75,10 @@ function Help() {
         </p>
         <h3>建立可信口径</h3>
         <p>
-          导入数据源的元数据快照后，可直接定义指标，或在逆向解析中导入帆软、SmartBI
-          的导出定义、Python 或
-          SQL。核对字段、筛选条件、粒度和同义词，再提交审核。
+          导入数据源的元数据快照后，可直接定义指标，或在逆向解析中导入FineReport
+          报表、FineBI 数据集、SmartBI 报表与业务主题、Python、SQL
+          或已脱敏的历史 SQL
+          日志。核对字段、筛选条件、粒度和同义词，再提交审核。
         </p>
         <h3>向 Agent 提供上下文</h3>
         <p>
@@ -302,7 +303,7 @@ function App() {
           <div className="nav-foot">
             <span className="env-dot" />
             <span>{data.demo ? "演示环境" : "正式环境"}</span>
-            <small>v1.0</small>
+            <small>v1.1</small>
           </div>
         </nav>
         <div className="workspace">

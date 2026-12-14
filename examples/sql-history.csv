@@ -1,0 +1,6 @@
+timestamp,status,sql_text
+2026-01-02,SUCCESS,"SELECT channel, SUM(pay_amount) AS history_amount FROM dwd.payment WHERE region = '华北' GROUP BY channel"
+2026-01-03,SUCCESS,"SELECT channel, SUM(pay_amount) AS history_amount FROM dwd.payment WHERE region = '华南' GROUP BY channel"
+2026-01-03,OK,"SELECT region, COUNT(DISTINCT order_id) AS history_orders FROM dwd.payment GROUP BY region"
+2026-01-04,FAILED,"SELECT SUM(missing) FROM dwd.payment"
+2026-01-05,SUCCESS,"SELECT * FROM dwd.payment LIMIT 5"

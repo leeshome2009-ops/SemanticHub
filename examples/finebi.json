@@ -1,0 +1,17 @@
+{
+  "datasets": [{
+    "name": "支付分析数据集",
+    "sourceTable": "dwd.payment",
+    "timeField": "pay_time",
+    "grain": "日",
+    "filters": "pay_status = 'SUCCESS'",
+    "fields": [
+      {"role": "dimension", "column": "channel", "name": "销售渠道"},
+      {"role": "measure", "code": "bi_gmv", "caption": "成功支付金额",
+       "expression": "SUM_AGG([pay_amount])", "unit": "元",
+       "synonyms": ["有效交易额"], "description": "统计周期内成功支付的订单金额合计。"},
+      {"role": "measure", "code": "bi_buyers", "name": "付款人数",
+       "aggregation": "COUNT_DISTINCT", "column": "user_id", "unit": "人"}
+    ]
+  }]
+}

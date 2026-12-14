@@ -62,7 +62,7 @@ async def lifespan(app):
 
 app = FastAPI(
     title="语义资产平台",
-    version="1.0",
+    version="1.1",
     lifespan=lifespan,
     docs_url=None,
     redoc_url=None,
@@ -379,17 +379,19 @@ def register_usage(s, a):
     if not a.get("register_usage"):
         return None
     engine, sep, title = a["origin"].partition(" · ")
+    kinds = {
+        "帆软": ("report", "报表引用"),
+        "FineReport": ("report", "报表引用"),
+        "SmartBI": ("report", "报表引用"),
+        "FineBI": ("dataset", "数据集引用"),
+        "SmartBI业务主题": ("topic", "主题引用"),
+        "SQL": ("service", "服务引用"),
+        "Python": ("service", "服务引用"),
+    }
     require(
-        a["kind"] == "metric"
-        and sep
-        and title
-        and engine in ("帆软", "SmartBI", "Python", "SQL"),
-        "来源格式不正确",
+        a["kind"] == "metric" and sep and title and engine in kinds, "来源格式不正确"
     )
-    if engine in ("帆软", "SmartBI"):
-        kind, label = "report", "报表引用"
-    else:
-        kind, label = "service", "服务引用"
+    kind, label = kinds[engine]
     refs = [
         r
         for r in s.assets.values()
@@ -432,7 +434,12 @@ def register_usage(s, a):
                 "src": a["code"],
                 "dst": key,
                 "label": label,
-                "note": "逆向解析时确认的引用关系",
+                "note": "逆向解析时确认的引用关系"
+                + (
+                    " · " + a["provenance"]["dataset"]
+                    if (a.get("provenance") or {}).get("dataset")
+                    else ""
+                ),
             },
         )
     return key
@@ -471,6 +478,8 @@ def add_edge(b: Edge, s: Scope = S):
         "分析维度": ("dimension", "metric"),
         "报表引用": ("metric", "report"),
         "服务引用": ("metric", "service"),
+        "数据集引用": ("metric", "dataset"),
+        "主题引用": ("metric", "topic"),
         "术语解释": ("term", "metric"),
         "计算因子": ("metric", "metric"),
         "影响因素": ("metric", "metric"),

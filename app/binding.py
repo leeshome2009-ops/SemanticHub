@@ -13,6 +13,16 @@ def fields(asset, catalog):
             [c["name"] for c in a["columns"]] if a["kind"] == "table" else [source]
         ):
             inputs.setdefault(field.casefold(), []).append(source)
+    for column in asset.get("dimension_columns", {}).values():
+        matches = [
+            s
+            for s in asset["sources"]
+            for c in catalog[s].get("columns", [])
+            if column.casefold()
+            in {c["name"].casefold(), (s + "." + c["name"]).casefold()}
+        ]
+        if len(matches) != 1:
+            raise ValueError(f"维度列 {column} 未绑定或不唯一，请核对映射")
     result = {k: [] for k in asset["sources"]}
     for text in [asset["formula"], asset.get("filters"), asset.get("time_field")]:
         if not text:

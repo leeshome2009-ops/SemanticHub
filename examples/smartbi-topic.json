@@ -1,0 +1,15 @@
+{
+  "businessTopics": [{
+    "name": "交易经营主题",
+    "table": "dwd.payment",
+    "grain": "日",
+    "timeField": "pay_time",
+    "dimensions": [{"name": "销售渠道","column":"channel"},{"name": "所属地区","column":"region"}],
+    "filters": "pay_status = 'SUCCESS'",
+    "measures": [
+      {"code": "topic_gmv", "name": "主题支付金额","column": "pay_amount", "aggregation": "SUM",
+       "description": "按支付成功时间归集的实付金额。","aliases": ["主题成交额"], "unit": "元"},
+      {"code": "topic_orders", "name": "主题订单量","expression": "COUNT(DISTINCT order_id)", "unit": "笔"}
+    ]
+  }]
+}

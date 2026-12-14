@@ -45,10 +45,21 @@ class Snapshot(Contract):
         return self
 
 
+class Provenance(Contract):
+    container: str = Field(default="", max_length=160)
+    dataset: str = Field(default="", max_length=160)
+    dialect: Literal["mysql", "hive", "starrocks", "clickhouse", "postgres"] = "mysql"
+    frequency: int = Field(default=1, ge=1, le=5000)
+    template_id: str = Field(default="", pattern=r"^(?:[a-f0-9]{16})?$")
+    masked: bool = False
+
+
 class Definition(Contract):
     name: str = Field(min_length=1, max_length=60)
     code: str = Field(pattern=r"^[a-zA-Z_][a-zA-Z_0-9.]{0,119}$")
-    kind: Literal["metric", "term", "dimension", "report", "service"] = "metric"
+    kind: Literal[
+        "metric", "term", "dimension", "report", "service", "dataset", "topic"
+    ] = "metric"
     domain: str = Field(min_length=1, max_length=30)
     owner: str = Field(min_length=1, max_length=40)
     level: int = Field(ge=1, le=3, default=1)
@@ -62,7 +73,9 @@ class Definition(Contract):
     metric_type: Literal["原子指标", "派生指标", "复合指标"] = "原子指标"
     dimensions: list[str] = Field(default=[], max_length=30)
     sources: list[str] = Field(default=[], max_length=30)
+    dimension_columns: dict[str, str] = Field(default={}, max_length=30)
     origin: str = Field(default="正向定义", max_length=120)
+    provenance: Provenance | None = None
     register_usage: bool = False
     evidence: str = Field(default="", max_length=4000)
     version: int = Field(default=0, ge=0)
@@ -78,6 +91,24 @@ class Definition(Contract):
             (self.formula, self.grain, self.unit, self.sources)
         ):
             raise ValueError("指标必须填写公式、统计粒度、单位并绑定来源")
+        if set(self.dimension_columns) - set(self.dimensions):
+            raise ValueError("维度映射必须属于已声明的分析维度")
+        if self.origin.startswith("SQL日志 · "):
+            if self.register_usage:
+                raise ValueError("历史日志仅保留分析依据，不能自动登记为数据服务")
+            if any(
+                "?" in value
+                for value in (
+                    self.formula,
+                    self.filters,
+                    self.time_field,
+                    self.grain,
+                    *self.dimensions,
+                )
+            ):
+                raise ValueError(
+                    "请先将日志中的 ? 占位符替换为审核后的业务条件，或移除临时查询条件"
+                )
         if self.kind != "metric" and self.sources:
             raise ValueError("请在图谱中关联非指标资产")
         return self
@@ -89,7 +120,17 @@ class Review(Contract):
 
 
 class Extract(Contract):
-    format: Literal["帆软", "SmartBI", "Python", "SQL"]
+    format: Literal[
+        "帆软",
+        "FineReport",
+        "FineBI",
+        "SmartBI",
+        "SmartBI业务主题",
+        "Python",
+        "SQL",
+        "SQL日志",
+    ]
+    dialect: Literal["mysql", "hive", "starrocks", "clickhouse", "postgres"] = "mysql"
     name: str = Field(min_length=1, max_length=76)
     content: str = Field(min_length=1, max_length=500000)
 
@@ -102,6 +143,8 @@ class Edge(Contract):
         "计算因子",
         "报表引用",
         "服务引用",
+        "数据集引用",
+        "主题引用",
         "业务关联",
         "术语解释",
         "影响因素",

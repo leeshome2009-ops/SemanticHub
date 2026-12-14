@@ -1,0 +1,18 @@
+<Report>
+  <TableDataMap>
+    <TableData name="渠道支付明细" class="com.fr.data.impl.DBTableData">
+      <Query><![CDATA[SELECT channel, SUM(pay_amount) AS fr_channel_amount
+        FROM dwd.payment WHERE pay_status='SUCCESS' GROUP BY channel]]></Query>
+      <Fields>
+        <Field name="fr_channel_amount" caption="渠道支付金额" unit="元" aliases="渠道交易额,分渠道成交额" />
+      </Fields>
+    </TableData>
+    <TableData name="渠道订单分析">
+      <Query><![CDATA[SELECT channel, COUNT(DISTINCT order_id) AS fr_order_count
+        FROM dwd.payment WHERE pay_status='SUCCESS' GROUP BY channel]]></Query>
+      <Fields>
+        <Field name="fr_order_count" caption="渠道订单数" unit="笔" aliases="分渠道单量" />
+      </Fields>
+    </TableData>
+  </TableDataMap>
+</Report>

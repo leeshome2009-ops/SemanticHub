@@ -9,14 +9,15 @@ def dimension_fields(asset, sources):
     """Only make an explicit field suggestion when the source match is unique."""
     mapped = {}
     for dim in asset.get("dimensions", []):
+        explicit = asset.get("dimension_columns", {}).get(dim)
         matches = [
             f"{code}.{col['name']}"
             for code, source in sources.items()
             for col in source.get("columns", [])
-            if dim.casefold()
+            if (explicit or dim).casefold()
             in {
                 col["name"].casefold(),
-                col["comment"].casefold(),
+                col["comment"].casefold() if not explicit else "",
                 f"{code}.{col['name']}".casefold(),
             }
         ]
@@ -34,8 +35,27 @@ def context(q: Query, assets, edges):
     for e in edges:
         if e["label"] == "术语解释" and e["src"] in valid:
             terms.setdefault(e["dst"], []).append(valid[e["src"]])
+    # Restrict explicit BI topic / dataset questions to visible member metrics.
+    scopes = {
+        k
+        for k, a in valid.items()
+        if a["kind"] in {"topic", "dataset"}
+        and any(
+            norm(n) and norm(n) in question
+            for n in [a["name"], k, *a.get("aliases", [])]
+        )
+    }
+    members = {
+        e["src"]: e["dst"]
+        for e in edges
+        if e["dst"] in scopes
+        and e["label"] in ("主题引用", "数据集引用")
+        and e["src"] in valid
+    }
     candidates = []
     for k, a in valid.items():
+        if scopes and k not in members:
+            continue
         if a["kind"] != "metric" or (q.code and k != q.code):
             continue
         names = [a["name"], k, *a["aliases"]]
@@ -47,6 +67,10 @@ def context(q: Query, assets, edges):
         if matches:
             best = max(matches, key=lambda n: len(norm(n)))
             candidates.append((a, best))
+    if not candidates and not q.code:
+        candidates = [
+            (valid[k], valid[target]["name"]) for k, target in members.items()
+        ]
     # suppress '支付金额' inside '净支付金额', unless requested separately
     candidates = [
         (a, m)
@@ -74,6 +98,7 @@ def context(q: Query, assets, edges):
                 "grain",
                 "time_field",
                 "dimensions",
+                "dimension_columns",
                 "filters",
                 "domain",
                 "sources",

@@ -1,6 +1,19 @@
+/// <reference types="vite/client" />
+import fineReport from "../../examples/finereport.cpt?raw";
+import fineBI from "../../examples/finebi.json?raw";
+import smartReport from "../../examples/smartbi.json?raw";
+import smartTopic from "../../examples/smartbi-topic.json?raw";
+import historySample from "../../examples/sql-history.csv?raw";
+import pythonSample from "../../examples/service.py?raw";
 import { useEffect, useState } from "react";
 import {
   Plus,
+  FileChartColumn,
+  PanelsTopLeft,
+  LibraryBig,
+  FileCode2,
+  ChartNoAxesColumn,
+  RotateCcw,
   Network,
   ScanSearch,
   ArrowRight,
@@ -111,7 +124,19 @@ export function Editor({ seed = {} }: { seed?: Partial<Asset> }) {
       register_usage: f.get("register_usage") === "on",
       origin: seed.origin || "正向定义",
       evidence: seed.evidence || "",
+      provenance: seed.provenance,
+      dimension_columns: Object.fromEntries(
+        Object.keys(seed.dimension_columns || {})
+          .filter(
+            (d) =>
+              split(String(f.get("dimensions"))).includes(d) &&
+              String(f.get("map." + d) || "").trim(),
+          )
+          .map((d) => [d, String(f.get("map." + d)).trim()]),
+      ),
     };
+    for (const key of Object.keys(seed.dimension_columns || {}))
+      delete (obj as Record<string, unknown>)["map." + key];
     work(true);
     if (await mutate("proposals", obj, "已提交审核")) go("review");
     work(false);
@@ -287,14 +312,19 @@ export function Editor({ seed = {} }: { seed?: Partial<Asset> }) {
             </Field>
           </>
         )}
-        {seed.evidence && (
+        {Object.entries(seed.dimension_columns || {}).map(([key, col]) => (
+          <Field key={key} label={key + " · 维度列"}>
+            <input name={"map." + key} defaultValue={col} />
+          </Field>
+        ))}
+        {seed.evidence && !seed.provenance?.template_id && (
           <label className="wide check">
             <input
               type="checkbox"
               name="register_usage"
               defaultChecked={seed.register_usage}
             />
-            审核通过时登记来源报表或服务，并添加图谱引用关系
+            审核通过时登记来源资产，并添加图谱引用关系
           </label>
         )}
         {seed.evidence && (
@@ -684,24 +714,81 @@ export function Admin() {
   );
 }
 
-const formats = ["帆软", "SmartBI", "Python", "SQL"];
-const sample =
-  "SELECT channel, SUM(pay_amount) AS channel_gmv\nFROM dwd.payment\nWHERE pay_status = 'SUCCESS'\nGROUP BY channel";
-const fields = {
-  channel_gmv: {
-    name: "渠道支付金额",
-    description: "各销售渠道支付成功的金额之和。",
-    unit: "元",
-    aliases: ["渠道成交额", "渠道GMV"],
+const formats = [
+  {
+    value: "FineReport",
+    title: "FineReport",
+    sub: "帆软报表",
+    icon: FileChartColumn,
+    example: fineReport,
+    label: "渠道交易日报",
+    hint: "上传明文 CPT、FRM 或 XML，读取数据集查询和列标题。也可直接粘贴数据集 SQL。",
   },
-};
-const samples = [
-  "<Report>\n  <Query><![CDATA[\n" + sample + "\n  ]]></Query>\n</Report>",
-  JSON.stringify({ datasets: [{ sql: sample, fields }] }, null, 2),
-  'sql = """\n' + sample + '\n"""\nresult = read_sql(sql, conn)',
-  sample,
+  {
+    value: "FineBI",
+    title: "FineBI",
+    sub: "帆软数据集",
+    icon: PanelsTopLeft,
+    example: fineBI,
+    label: "经营驾驶舱",
+    hint: "按示例整理数据集 JSON，可包含字段聚合、计算表达式、维度和筛选条件。",
+  },
+  {
+    value: "SmartBI",
+    title: "SmartBI",
+    sub: "报表数据集",
+    icon: ChartNoAxesColumn,
+    example: smartReport,
+    label: "渠道经营日报",
+    hint: "导入报表数据集 SQL、明文 XML 或带有字段说明的 JSON。",
+  },
+  {
+    value: "SmartBI业务主题",
+    title: "业务主题",
+    sub: "SmartBI",
+    icon: LibraryBig,
+    example: smartTopic,
+    label: "交易分析空间",
+    hint: "按示例导入 SmartBI 业务主题 JSON。审核后可登记主题并关联度量，保留维度列映射。",
+  },
+  {
+    value: "SQL日志",
+    title: "SQL 日志",
+    sub: "历史查询",
+    icon: History,
+    example: historySample,
+    label: "交易域历史查询",
+    hint: "上传已脱敏的 CSV、TSV、JSON、JSONL 或纯 SQL。合并查询模板并隐藏常量，保留表名、字段名和别名。",
+  },
+  {
+    value: "Python",
+    title: "Python",
+    sub: "数据服务",
+    icon: FileCode2,
+    example: pythonSample,
+    label: "区域支付查询",
+    hint: "仅解析 Python 中的静态 SQL 字符串，动态拼接部分请先展开。",
+  },
+  {
+    value: "SQL",
+    title: "SQL",
+    sub: "静态查询",
+    icon: Database,
+    example:
+      "SELECT channel, SUM(pay_amount) AS channel_gmv\nFROM dwd.payment\nWHERE pay_status = 'SUCCESS'\nGROUP BY channel",
+    label: "渠道支付查询",
+    hint: "粘贴或上传 SQL。包含联表、窗口函数或子查询时，请复核聚合范围。",
+  },
 ];
-function LocalFile({ set }: { set: (t: string) => void }) {
+function LocalFile({
+  set,
+  history = false,
+  disabled = false,
+}: {
+  set: (t: string, file: string) => void;
+  history?: boolean;
+  disabled?: boolean;
+}) {
   const { toast } = useHub();
   return (
     <label className="file">
@@ -709,37 +796,70 @@ function LocalFile({ set }: { set: (t: string) => void }) {
       上传文件
       <input
         type="file"
-        accept=".sql,.py,.json,.xml,.cpt,.txt"
+        disabled={disabled}
+        accept={
+          history
+            ? ".csv,.tsv,.json,.jsonl,.ndjson,.sql,.txt,.log"
+            : ".sql,.py,.json,.xml,.cpt,.frm,.txt"
+        }
         onChange={async (e) => {
-          const f = e.target.files?.[0];
-          if (f) {
-            if (f.size > 8000000) return toast("文件不能超过 8 MB");
-            set(await f.text());
-            e.target.value = "";
-          }
+          const input = e.currentTarget,
+            f = input.files?.[0];
+          if (!f) return;
+          input.value = "";
+          if (f.size > 8000000) return toast("文件不能超过 8 MB");
+          const t = await f.text();
+          if (t.includes("\u0000") || t.includes("\ufffd"))
+            return toast("请先转换为 UTF-8 明文，再导入分析");
+          set(t, f.name);
         }}
       />
     </label>
   );
 }
+
+type ParseResult = {
+  candidates: Asset[];
+  skipped: number;
+  reasons: Record<string, number>;
+  stats: {
+    total: number;
+    accepted: number;
+    unique: number;
+    duplicates: number;
+    metrics: number;
+    truncated: number;
+  };
+};
 export function Reverse() {
   const { toast, edit } = useHub();
   const [i, type] = useState(0),
     [source, set] = useState(""),
     [name, title] = useState(""),
-    [results, result] = useState<Asset[]>([]),
-    [loading, start] = useState(false);
+    [res, result] = useState<ParseResult>(),
+    [loading, start] = useState(false),
+    [dialect, setDialect] = useState("mysql"),
+    [filter, search] = useState("");
+  const sourceSpec = formats[i],
+    isLog = sourceSpec.value === "SQL日志";
+  const rows = (res?.candidates || []).filter((a) => match(a, filter));
+  function update(text: string) {
+    set(text);
+    result(undefined);
+    search("");
+  }
   async function run() {
     start(true);
-    result([]);
+    result(undefined);
+    search("");
     try {
       const b = await api("extract", {
-        format: formats[i],
+        format: sourceSpec.value,
         name,
         content: source,
+        dialect,
       });
-      result(b.candidates);
-      if (b.skipped) toast("部分动态或非查询语句已跳过");
+      result(b);
     } catch (e: any) {
       toast(e.message);
     } finally {
@@ -748,73 +868,126 @@ export function Reverse() {
   }
   return (
     <>
-      <Head />
-      <div className="two">
+      <Head>
+        <button
+          onClick={() => {
+            title("");
+            update("");
+            setDialect("mysql");
+          }}
+          disabled={loading}
+        >
+          <RotateCcw size={15} />
+          清空输入
+        </button>
+      </Head>
+      <div className="input-kinds">
+        {formats.map((f, j) => (
+          <button
+            key={f.value}
+            aria-pressed={i === j}
+            disabled={loading}
+            onClick={() => {
+              if (i !== j) {
+                type(j);
+                title("");
+                update("");
+              }
+            }}
+          >
+            <f.icon size={20} />
+            <span>
+              <b>{f.title}</b>
+              <small>{f.sub}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="two reverse">
         <div className="card padded stack">
-          <h2>导入报表或服务定义</h2>
-          <div className="tabs equal">
-            {formats.map((f, j) => (
-              <button
-                key={j}
-                className={i === j ? "active" : ""}
-                onClick={() => {
-                  type(j);
-                  set("");
-                  result([]);
+          <h2>
+            {isLog ? "导入历史 SQL 日志" : "导入" + sourceSpec.title + "定义"}
+          </h2>
+          <div className="form source-details">
+            <Field label={isLog ? "日志批次名称" : "来源名称"}>
+              <input
+                disabled={loading}
+                maxLength={76}
+                placeholder={"例如 " + sourceSpec.label}
+                value={name}
+                onChange={(e) => {
+                  title(e.target.value);
+                  result(undefined);
+                }}
+              />
+            </Field>
+            <Field label="SQL 方言">
+              <select
+                disabled={loading}
+                value={dialect}
+                onChange={(e) => {
+                  setDialect(e.target.value);
+                  result(undefined);
                 }}
               >
-                {f}
-              </button>
-            ))}
+                {Object.entries({
+                  mysql: "MySQL",
+                  hive: "Hive",
+                  starrocks: "StarRocks",
+                  clickhouse: "ClickHouse",
+                  postgres: "PostgreSQL",
+                }).map(([v, n]) => (
+                  <option key={v} value={v}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </Field>
           </div>
-          <Field label="来源名称">
-            <input
-              placeholder="填写报表或服务名称"
-              value={name}
-              onChange={(e) => title(e.target.value)}
-            />
-          </Field>
           <div className="row">
-            <b>
-              {i < 2 ? "报表数据集定义" : i === 2 ? "Python 源码" : "SQL 查询"}
-            </b>
+            <b>{isLog ? "历史查询记录" : "源文件内容"}</b>
             <button
+              disabled={loading}
               className="textlink right"
               onClick={() => {
-                set(samples[i]);
-                title("渠道经营日报");
-                result([]);
+                update(sourceSpec.example);
+                title(sourceSpec.label);
               }}
             >
               填入示例
             </button>
             <LocalFile
-              set={(s) => {
-                set(s);
-                result([]);
+              disabled={loading}
+              history={isLog}
+              set={(t, f) => {
+                update(t);
+                if (!name) title(f.slice(0, 76));
               }}
             />
           </div>
           <textarea
             rows={13}
             className="mono"
+            disabled={loading}
             value={source}
-            onChange={(e) => {
-              set(e.target.value);
-              result([]);
-            }}
-            placeholder={
-              i < 2
-                ? "粘贴导出的 XML、JSON 或数据集 SQL"
-                : "粘贴静态代码，动态拼接 SQL 请先展开"
-            }
+            onChange={(e) => update(e.target.value)}
+            placeholder={sourceSpec.hint}
           />
-          <p className="hint">
-            仅静态解析聚合表达式。提交前请移除凭据与个人信息，解析结果需人工核准。
-          </p>
+          <p className="hint">{sourceSpec.hint}</p>
+          <div className="row">
+            <small className={source.length > 500000 ? "warning" : ""}>
+              {source.length.toLocaleString()} / 500,000 字符
+            </small>
+            <small className="right">仅静态解析</small>
+          </div>
           <button
             className="primary"
-            disabled={!source.trim() || !name.trim() || loading}
+            disabled={
+              !source.trim() ||
+              !name.trim() ||
+              loading ||
+              source.length > 500000
+            }
             onClick={run}
           >
             <ScanSearch size={16} />
@@ -822,26 +995,98 @@ export function Reverse() {
           </button>
         </div>
         <div className="card padded stack">
-          <h2>候选指标 · {results.length}</h2>
-          {results.length ? (
-            results.map((a, j) => (
-              <div className="candidate" key={j}>
-                <Name a={a} />
-                <p>{a.description}</p>
-                <Code text={a.formula || ""} />
-                <p className="hint">
-                  建议同义词　{a.aliases.join("、") || "请补充"}
-                </p>
-                {a.warnings?.map((w) => (
-                  <p className="warning" key={w}>
-                    {w}
-                  </p>
+          <div className="row">
+            <h2>候选指标 · {res?.stats.metrics || 0}</h2>
+            {res && (
+              <button
+                className="textlink right"
+                onClick={() => download("候选指标-" + name + ".json", res)}
+              >
+                <Download size={15} />
+                导出结果
+              </button>
+            )}
+          </div>
+          {res ? (
+            <>
+              <div className="parse-stats">
+                {[
+                  [isLog ? "日志条目" : "查询 / 度量", res.stats.total],
+                  ["成功", res.stats.accepted],
+                  [
+                    isLog ? "合并重复" : "候选指标",
+                    isLog ? res.stats.duplicates : res.stats.metrics,
+                  ],
+                  ["跳过", res.skipped],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <small>{k}</small>
+                    <b>{v}</b>
+                  </div>
                 ))}
-                <button className="textlink" onClick={() => edit(a)}>
-                  核对口径并提交 <ArrowRight size={15} />
-                </button>
               </div>
-            ))
+              {res.skipped > 0 && (
+                <details className="skip-details">
+                  <summary>查看跳过原因</summary>
+                  {Object.entries(res.reasons).map(([k, v]) => (
+                    <p key={k}>
+                      {k} · {v} 条
+                    </p>
+                  ))}
+                </details>
+              )}
+              {!!res.stats.truncated && (
+                <p className="notice warning">
+                  本次仅显示和导出前 100 项，另有 {res.stats.truncated}{" "}
+                  项，请拆分文件后继续解析。
+                </p>
+              )}
+              {res.candidates.length > 3 && (
+                <SearchBox value={filter} set={search} />
+              )}
+              {rows.map((a, j) => (
+                <div className="candidate" key={j}>
+                  <div className="row">
+                    <Name a={a} />
+                    {isLog && (
+                      <span className="tag right">
+                        出现 {a.provenance?.frequency} 次
+                      </span>
+                    )}
+                  </div>
+                  <p className="hint">
+                    {a.origin}
+                    {a.provenance?.dataset &&
+                    !a.origin.endsWith(a.provenance.dataset)
+                      ? " / " + a.provenance.dataset
+                      : ""}
+                  </p>
+                  <p>{a.description}</p>
+                  <Code
+                    text={a.formula + (a.filters ? "\nWHERE " + a.filters : "")}
+                  />
+                  {!!a.dimensions?.length && (
+                    <div className="tags">
+                      {a.dimensions.map((d) => (
+                        <span key={d}>{d}</span>
+                      ))}
+                    </div>
+                  )}
+                  <p className="hint">
+                    建议同义词　{a.aliases.join("、") || "请补充"}
+                  </p>
+                  {a.warnings?.map((w) => (
+                    <p key={w} className="warning">
+                      {w}
+                    </p>
+                  ))}
+                  <button className="textlink" onClick={() => edit(a)}>
+                    核对口径并提交 <ArrowRight size={15} />
+                  </button>
+                </div>
+              ))}
+              {!rows.length && <Empty />}
+            </>
           ) : (
             <Empty>解析后可核对来源、业务语义与同义词</Empty>
           )}
@@ -850,6 +1095,7 @@ export function Reverse() {
     </>
   );
 }
+
 const template = {
   source: "订单中心",
   engine: "PostgreSQL",
@@ -898,7 +1144,7 @@ function Importer() {
           >
             填入示例
           </button>
-          <LocalFile set={set} />
+          <LocalFile set={(t) => set(t)} />
         </div>
         <textarea
           className="mono"

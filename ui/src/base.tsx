@@ -29,6 +29,8 @@ import {
   ArrowRight,
   Inbox,
   FileCode2,
+  LibraryBig,
+  PanelsTopLeft,
 } from "lucide-react";
 
 export const kinds = {
@@ -51,6 +53,18 @@ export const kinds = {
     icon: FileCode2,
     color: "#06a8c9",
     bg: "#e2f7fc",
+  },
+  dataset: {
+    name: "BI 数据集",
+    icon: PanelsTopLeft,
+    color: "#207abf",
+    bg: "#e4f4ff",
+  },
+  topic: {
+    name: "业务主题",
+    icon: LibraryBig,
+    color: "#9c59cf",
+    bg: "#f4e9ff",
   },
   term: { name: "业务术语", icon: BookOpen, color: "#de5a83", bg: "#ffedf3" },
 };
@@ -114,6 +128,15 @@ export type Asset = {
   metric_type?: string;
   evidence?: string;
   register_usage?: boolean;
+  provenance?: {
+    container: string;
+    dataset: string;
+    dialect: string;
+    frequency: number;
+    template_id: string;
+    masked: boolean;
+  };
+  dimension_columns?: Record<string, string>;
   warnings?: string[];
 };
 export type Edge = {

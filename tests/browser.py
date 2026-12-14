@@ -95,6 +95,36 @@ with sync_playwright() as pw:
         click("提交审核")
         check("订单测试合计")
         print("source + forward passed", flush=True)
+        # Use the same portable file samples served by the source release.
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        click("逆向解析")
+        for tab, file, expected in [
+            ("FineReport", "finereport.cpt", "渠道支付金额"),
+            ("FineBI", "finebi.json", "成功支付金额"),
+            ("业务主题", "smartbi-topic.json", "主题支付金额"),
+            ("SQL 日志", "sql-history.csv", "出现 2 次"),
+        ]:
+            p.locator(".input-kinds button").filter(has_text=tab).first.click()
+            p.locator('input[type="file"]').set_input_files(examples / file)
+            click("开始解析")
+            p.locator(".candidate").filter(has_text=expected).first.wait_for()
+            shot("import-" + file.split(".")[0])
+            p.locator(".candidate button.textlink").first.click()
+            if tab == "SQL 日志":
+                assert p.locator("[name=register_usage]").count() == 0
+                assert p.locator("[name=filters]").input_value() == "region = ?"
+                p.locator("[name=filters]").fill("")
+                p.locator("[name=unit]").fill("元")
+            if tab == "业务主题":
+                assert p.locator('[name="map.销售渠道"]').input_value() == "channel"
+            new_code = "check_" + file.split(".")[0].replace("-", "_") + "_" + code
+            p.locator("[name=code]").fill(new_code)
+            click("提交审核")
+            p.locator("tbody tr").filter(has_text=new_code).click()
+            click("通过并发布")
+            p.locator(".dialog").wait_for(state="hidden")
+            click("逆向解析")
+        print("file upload, BI review and log cleanup passed", flush=True)
         click("资产目录")
         shot("catalog")
         click("权限管理")

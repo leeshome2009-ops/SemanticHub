@@ -128,7 +128,12 @@ export function Info({ a, full = false }: { a: Asset; full?: boolean }) {
             <h4>分析维度</h4>
             <div className="tags">
               {a.dimensions.map((d) => (
-                <span key={d}>{d}</span>
+                <span key={d}>
+                  {d}
+                  {a.dimension_columns?.[d]
+                    ? " · " + a.dimension_columns[d]
+                    : ""}
+                </span>
               ))}
             </div>
           </>
@@ -168,6 +173,23 @@ export function Info({ a, full = false }: { a: Asset; full?: boolean }) {
         {full && a.evidence && (
           <>
             <h4>逆向解析依据</h4>
+            {a.provenance && (
+              <p className="hint">
+                {[
+                  a.provenance.container,
+                  a.provenance.dataset,
+                  a.provenance.dialect,
+                  a.provenance.template_id &&
+                    "模板 " +
+                      a.provenance.template_id +
+                      " · " +
+                      a.provenance.frequency +
+                      " 次",
+                ]
+                  .filter(Boolean)
+                  .join(" / ")}
+              </p>
+            )}
             <Code text={a.evidence} />
           </>
         )}
@@ -181,6 +203,8 @@ const pair: Record<string, [Kind, Kind] | undefined> = {
   分析维度: ["dimension", "metric"],
   报表引用: ["metric", "report"],
   服务引用: ["metric", "service"],
+  数据集引用: ["metric", "dataset"],
+  主题引用: ["metric", "topic"],
   术语解释: ["term", "metric"],
   业务关联: undefined,
 };
