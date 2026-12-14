@@ -1,0 +1,13 @@
+{
+  "source": "订单中心",
+  "engine": "PostgreSQL",
+  "domain": "交易域",
+  "level": 1,
+  "tables": [{
+    "code": "public.orders", "name": "业务订单", "description": "业务系统订单明细",
+    "columns": [
+      {"name":"order_no","type":"text","comment":"订单编号"},
+      {"name":"total","type":"numeric","comment":"订单金额"}
+    ]
+  }]
+}

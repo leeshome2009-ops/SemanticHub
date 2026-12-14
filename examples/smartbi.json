@@ -1,0 +1,8 @@
+{
+  "datasets": [{
+    "sql": "SELECT channel, SUM(pay_amount) AS channel_gmv FROM dwd.payment WHERE pay_status = 'SUCCESS' GROUP BY channel",
+    "fields": {
+      "channel_gmv": {"name": "渠道支付金额", "description": "统计各渠道支付成功的金额之和。", "unit": "元", "aliases": ["渠道成交额", "渠道GMV"]}
+    }
+  }]
+}

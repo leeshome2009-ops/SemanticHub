@@ -1,0 +1,8 @@
+<Report>
+  <TableDataMap>
+    <TableData name="渠道订单分析">
+      <Query><![CDATA[SELECT channel, COUNT(DISTINCT order_id) AS channel_orders
+      FROM dwd.payment WHERE pay_status = 'SUCCESS' GROUP BY channel]]></Query>
+    </TableData>
+  </TableDataMap>
+</Report>

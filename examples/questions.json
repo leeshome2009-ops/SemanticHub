@@ -1,0 +1,9 @@
+[
+  {"question":"上周 GMV 为什么下降？","status":"matched","codes":["pay_amount"],"fields":["pay_status","pay_time","pay_amount"]},
+  {"question":"成交额按渠道怎么统计","status":"matched","codes":["pay_amount"]},
+  {"question":"查净支付金额","status":"matched","codes":["net_amount"]},
+  {"question":"客单价和支付单量的关系","status":"clarify","codes":["pay_aov","pay_orders"]},
+  {"question":"按日统计支付用户数","status":"matched","codes":["pay_users"],"fields":["user_id"]},
+  {"question":"昨天的退款金额","status":"matched","codes":["refund_amount"]},
+  {"question":"月度仓储费率","status":"no_match","codes":[]}
+]

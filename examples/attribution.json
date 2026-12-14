@@ -1,0 +1,12 @@
+{
+  "code": "pay_amount", "product": true, "dimension": "销售渠道", "period": "本周对比上周",
+  "rows": [
+    {"segment":"App","previous":528000,"current":441000},
+    {"segment":"小程序","previous":312000,"current":296000},
+    {"segment":"线下门店","previous":160000,"current":173000}
+  ],
+  "factors": {
+    "pay_orders":{"segment":"支付订单数","previous":10000,"current":9400},
+    "pay_aov":{"segment":"支付客单价","previous":100,"current":96.8085}
+  }
+}

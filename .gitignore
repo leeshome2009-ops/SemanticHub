@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+runtime/
+.env
+*.sqlite*
+ui/node_modules/
+ui/dist/
+*.log
+
+.ruff_cache/
