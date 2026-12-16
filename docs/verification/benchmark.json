@@ -1,0 +1,118 @@
+{
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "benchmark": {
+    "end_to_end": [
+      {
+        "total": 22,
+        "visible": 14,
+        "concurrency": 1,
+        "code": "",
+        "requests": 64,
+        "median_ms": 3.81,
+        "p95_ms": 6.37,
+        "rps": 239.44
+      },
+      {
+        "total": 22,
+        "visible": 14,
+        "concurrency": 8,
+        "code": "",
+        "requests": 64,
+        "median_ms": 32.47,
+        "p95_ms": 41.05,
+        "rps": 229.42
+      },
+      {
+        "total": 22,
+        "visible": 14,
+        "concurrency": 1,
+        "code": "pay_amount",
+        "requests": 64,
+        "median_ms": 3.67,
+        "p95_ms": 8.21,
+        "rps": 229.69
+      },
+      {
+        "total": 1022,
+        "visible": 1014,
+        "concurrency": 1,
+        "code": "",
+        "requests": 64,
+        "median_ms": 21.18,
+        "p95_ms": 47.73,
+        "rps": 40.61
+      },
+      {
+        "total": 1022,
+        "visible": 1014,
+        "concurrency": 8,
+        "code": "",
+        "requests": 64,
+        "median_ms": 186.51,
+        "p95_ms": 246.07,
+        "rps": 41.25
+      },
+      {
+        "total": 1022,
+        "visible": 1014,
+        "concurrency": 1,
+        "code": "pay_amount",
+        "requests": 64,
+        "median_ms": 15.52,
+        "p95_ms": 37.69,
+        "rps": 54.97
+      },
+      {
+        "total": 10022,
+        "visible": 10014,
+        "concurrency": 1,
+        "code": "",
+        "requests": 64,
+        "median_ms": 207.71,
+        "p95_ms": 262.29,
+        "rps": 4.81
+      },
+      {
+        "total": 10022,
+        "visible": 10014,
+        "concurrency": 8,
+        "code": "",
+        "requests": 64,
+        "median_ms": 1557.5,
+        "p95_ms": 1784.69,
+        "rps": 5.0
+      },
+      {
+        "total": 10022,
+        "visible": 10014,
+        "concurrency": 1,
+        "code": "pay_amount",
+        "requests": 64,
+        "median_ms": 155.31,
+        "p95_ms": 209.69,
+        "rps": 6.3
+      }
+    ],
+    "stages": [
+      {
+        "total": 22,
+        "repeats": 20,
+        "visibility_median_ms": 0.15,
+        "context_median_ms": 0.25
+      },
+      {
+        "total": 1022,
+        "repeats": 20,
+        "visibility_median_ms": 10.58,
+        "context_median_ms": 5.47
+      },
+      {
+        "total": 10022,
+        "repeats": 20,
+        "visibility_median_ms": 127.06,
+        "context_median_ms": 48.65
+      }
+    ]
+  }
+}

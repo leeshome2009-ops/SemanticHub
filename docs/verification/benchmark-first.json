@@ -1,0 +1,96 @@
+{
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "benchmark": [
+    {
+      "total": 22,
+      "visible": 14,
+      "concurrency": 1,
+      "code": "",
+      "requests": 64,
+      "median_ms": 4.29,
+      "p95_ms": 7.78,
+      "rps": 216.44
+    },
+    {
+      "total": 22,
+      "visible": 14,
+      "concurrency": 8,
+      "code": "",
+      "requests": 64,
+      "median_ms": 37.12,
+      "p95_ms": 42.98,
+      "rps": 205.96
+    },
+    {
+      "total": 22,
+      "visible": 14,
+      "concurrency": 1,
+      "code": "pay_amount",
+      "requests": 64,
+      "median_ms": 4.16,
+      "p95_ms": 6.2,
+      "rps": 227.99
+    },
+    {
+      "total": 1022,
+      "visible": 1014,
+      "concurrency": 1,
+      "code": "",
+      "requests": 64,
+      "median_ms": 19.3,
+      "p95_ms": 43.18,
+      "rps": 46.34
+    },
+    {
+      "total": 1022,
+      "visible": 1014,
+      "concurrency": 8,
+      "code": "",
+      "requests": 64,
+      "median_ms": 140.8,
+      "p95_ms": 163.62,
+      "rps": 53.77
+    },
+    {
+      "total": 1022,
+      "visible": 1014,
+      "concurrency": 1,
+      "code": "pay_amount",
+      "requests": 64,
+      "median_ms": 12.98,
+      "p95_ms": 34.28,
+      "rps": 69.43
+    },
+    {
+      "total": 10022,
+      "visible": 10014,
+      "concurrency": 1,
+      "code": "",
+      "requests": 64,
+      "median_ms": 202.61,
+      "p95_ms": 245.5,
+      "rps": 4.95
+    },
+    {
+      "total": 10022,
+      "visible": 10014,
+      "concurrency": 8,
+      "code": "",
+      "requests": 64,
+      "median_ms": 1717.01,
+      "p95_ms": 1873.73,
+      "rps": 4.58
+    },
+    {
+      "total": 10022,
+      "visible": 10014,
+      "concurrency": 1,
+      "code": "pay_amount",
+      "requests": 64,
+      "median_ms": 164.51,
+      "p95_ms": 222.89,
+      "rps": 5.93
+    }
+  ]
+}

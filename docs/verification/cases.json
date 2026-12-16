@@ -1,0 +1,206 @@
+{
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "catalog": {
+    "golden": {
+      "total": 7,
+      "failures": []
+    },
+    "questions": [
+      {
+        "question": "上周按设备型号看GMV",
+        "status": "matched",
+        "matched_count": 1,
+        "codes": [
+          "pay_amount"
+        ]
+      },
+      {
+        "question": "扣除退款的GMV",
+        "status": "matched",
+        "matched_count": 1,
+        "codes": [
+          "pay_amount"
+        ]
+      },
+      {
+        "question": "不看GMV，只看退款金额",
+        "status": "clarify",
+        "matched_count": 2,
+        "codes": [
+          "refund_amount",
+          "pay_amount"
+        ]
+      },
+      {
+        "question": "过去七天已支付的GMV",
+        "status": "clarify",
+        "matched_count": 2,
+        "codes": [
+          "pay_orders",
+          "pay_amount"
+        ]
+      },
+      {
+        "question": "GMV比上月下滑了多少",
+        "status": "matched",
+        "matched_count": 1,
+        "codes": [
+          "pay_amount"
+        ]
+      },
+      {
+        "question": "支付金额和退款金额",
+        "limit": 1,
+        "status": "clarify",
+        "matched_count": 2,
+        "codes": [
+          "refund_amount"
+        ]
+      },
+      {
+        "question": "退款金额",
+        "code": "pay_amount",
+        "status": "matched",
+        "matched_count": 1,
+        "codes": [
+          "pay_amount"
+        ]
+      },
+      {
+        "question": "结算金额",
+        "status": "no_match",
+        "matched_count": 0,
+        "codes": []
+      },
+      {
+        "question": "交易经营主题的退款率",
+        "status": "matched",
+        "matched_count": 1,
+        "codes": [
+          "pay_amount"
+        ]
+      }
+    ],
+    "gmv_context": {
+      "fields": {
+        "dwd.payment": [
+          "pay_amount",
+          "pay_status",
+          "pay_time"
+        ]
+      },
+      "dimension_fields": {
+        "销售渠道": "dwd.payment.channel",
+        "所属地区": "dwd.payment.region"
+      },
+      "columns": [
+        "order_id",
+        "pay_amount",
+        "pay_status",
+        "pay_time",
+        "channel",
+        "region",
+        "user_id"
+      ]
+    },
+    "topic": {
+      "proposal_http": 200,
+      "review_http": 200
+    },
+    "reverse": {
+      "formula": "SUM(payment.pay_amount)",
+      "sources": [
+        "dwd.payment",
+        "dwd.refund"
+      ],
+      "filters": "payment.pay_status = 'SUCCESS'",
+      "warnings": [
+        "复杂查询，请复核关联条件、去重规则和子查询过滤范围"
+      ],
+      "evidence": "SELECT SUM(p.pay_amount) AS probe_gross FROM dwd.payment AS p LEFT JOIN dwd.refund AS r ON p.order_id = r.order_id WHERE p.pay_status = 'SUCCESS'"
+    },
+    "log_templates": {
+      "stats": {
+        "total": 2,
+        "accepted": 2,
+        "unique": 1,
+        "duplicates": 1,
+        "metrics": 1,
+        "truncated": 0
+      },
+      "filters": [
+        "pay_status = ?"
+      ],
+      "frequencies": [
+        2
+      ]
+    },
+    "definitions": {
+      "sum_string": {
+        "proposal_http": 200,
+        "review_http": 200,
+        "agent_codes": [
+          "probe_sum_string"
+        ]
+      },
+      "time_bigint": {
+        "proposal_http": 200,
+        "review_http": 200,
+        "agent_codes": [
+          "probe_time_bigint"
+        ]
+      },
+      "unbound_dimension": {
+        "proposal_http": 200,
+        "review_http": 200,
+        "agent_codes": [
+          "probe_unbound_dimension"
+        ]
+      },
+      "non_boolean_filter": {
+        "proposal_http": 200,
+        "review_http": 200,
+        "agent_codes": [
+          "probe_non_boolean_filter"
+        ]
+      },
+      "unit_mismatch": {
+        "proposal_http": 200,
+        "review_http": 200,
+        "agent_codes": [
+          "probe_unit_mismatch"
+        ]
+      },
+      "join_unspecified": {
+        "proposal_http": 200,
+        "review_http": 200,
+        "agent_codes": [
+          "probe_join_unspecified"
+        ]
+      },
+      "missing_field_control": {
+        "proposal_http": 422
+      }
+    },
+    "comment_only": {
+      "unchanged": 0,
+      "changed": 1,
+      "gmv_after": "no_match"
+    }
+  },
+  "separate_arithmetic_example": {
+    "distinct_buyers": 1,
+    "empty_order_avg": null,
+    "gross": 160,
+    "net_cohort_observed": 115,
+    "net_cohort_week_end": 130,
+    "net_flow": 125,
+    "per_buyer": 160.0,
+    "per_order": 80.0,
+    "refund_flow": 35,
+    "refund_only_day": -5,
+    "wrong_raw_join_gross": 260,
+    "wrong_sum_daily_buyers": 2
+  }
+}
