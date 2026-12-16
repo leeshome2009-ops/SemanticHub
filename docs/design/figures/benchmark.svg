@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="329" viewBox="0 0 1024 329"><rect width="1024" height="329" fill="#ffffff"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="14" y="32" font-size="21" fill="#536D82" font-weight="700" text-anchor="start">总资产数</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="1000" y="32" font-size="21" fill="#536D82" font-weight="700" text-anchor="end">响应时间 P95（毫秒）</text>
+<polyline points="160,53 160,273" fill="none" stroke="#D4DFE6" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="none"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="160" y="309" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">0</text>
+<polyline points="362,53 362,273" fill="none" stroke="#D4DFE6" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="none"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="362" y="309" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">500</text>
+<polyline points="564,53 564,273" fill="none" stroke="#D4DFE6" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="none"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="564" y="309" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">1,000</text>
+<polyline points="766,53 766,273" fill="none" stroke="#D4DFE6" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="none"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="766" y="309" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">1,500</text>
+<polyline points="968,53 968,273" fill="none" stroke="#D4DFE6" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="none"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="968" y="309" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">2,000</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="123" y="97" font-size="23" fill="#183A58" font-weight="700" text-anchor="end">22</text>
+<rect x="160" y="69" width="16.584199999999996" height="40" rx="2" fill="#183A58" stroke="none" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="188.5842" y="97" font-size="23" fill="#183A58" font-weight="700" text-anchor="start">41.05</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="123" y="174" font-size="23" fill="#183A58" font-weight="700" text-anchor="end">1,022</text>
+<rect x="160" y="146" width="99.41228" height="40" rx="2" fill="#183A58" stroke="none" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="271.41228" y="174" font-size="23" fill="#183A58" font-weight="700" text-anchor="start">246.07</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="123" y="251" font-size="23" fill="#183A58" font-weight="700" text-anchor="end">10,022</text>
+<rect x="160" y="223" width="721.01476" height="40" rx="2" fill="#11786D" stroke="none" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="893.01476" y="251" font-size="23" fill="#11786D" font-weight="700" text-anchor="start">1,784.69</text>
+</svg>

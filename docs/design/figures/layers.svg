@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="394" viewBox="0 0 1024 394"><rect width="1024" height="394" fill="#ffffff"/>
+<rect x="10" y="9" width="747" height="76" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="42.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">交互入口</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="70.0" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">对话  ·  Copilot  ·  BI  ·  Notebook  ·  业务后台</text>
+<polyline points="757,47 827,47" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<rect x="10" y="110" width="747" height="76" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="143.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">Agent 运行</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="171.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">工程  ·  分析  ·  治理  ·  受控工具</text>
+<polyline points="380,85 380,110" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="380,110 373.8,97.0 386.2,97.0" fill="#536D82"/>
+<polyline points="757,148 827,148" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<rect x="10" y="211" width="747" height="76" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="244.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">业务语义</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="272.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">实体  ·  属性  ·  指标  ·  维度  ·  关系  ·  编译</text>
+<polyline points="380,186 380,211" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="380,211 373.8,198.0 386.2,198.0" fill="#536D82"/>
+<polyline points="757,249 827,249" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<rect x="10" y="312" width="747" height="76" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="345.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">存储计算</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="383.5" y="373.0" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">业务系统  ·  Hive  ·  StarRocks  ·  ClickHouse  ·  PG</text>
+<polyline points="380,287 380,312" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="380,312 373.8,299.0 386.2,299.0" fill="#536D82"/>
+<polyline points="757,350 827,350" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<rect x="827" y="9" width="187" height="379" rx="6" fill="#173655" stroke="#173655" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="920" y="68" font-size="22" fill="#FFFFFF" font-weight="700" text-anchor="middle">身份与审计</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="920" y="122" font-size="20" fill="#D6EBFA" font-weight="400" text-anchor="middle">身份委托</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="920" y="176" font-size="20" fill="#D6EBFA" font-weight="400" text-anchor="middle">最小授权</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="920" y="230" font-size="20" fill="#D6EBFA" font-weight="400" text-anchor="middle">行列策略</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="920" y="284" font-size="20" fill="#D6EBFA" font-weight="400" text-anchor="middle">调用追踪</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="920" y="338" font-size="20" fill="#D6EBFA" font-weight="400" text-anchor="middle">结果复核</text>
+</svg>

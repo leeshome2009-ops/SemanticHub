@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="323" viewBox="0 0 1024 323"><rect width="1024" height="323" fill="#ffffff"/>
+<rect x="10" y="19" width="214" height="86" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="117.0" y="57.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">审批事务</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="117.0" y="85.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">修订与待发事件</text>
+<rect x="273" y="19" width="214" height="86" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="380.0" y="57.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">异步构建</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="380.0" y="85.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">索引与依赖映射</text>
+<polyline points="224,62 273,62" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="273,62 260.0,68.2 260.0,55.8" fill="#536D82"/>
+<rect x="536" y="19" width="214" height="86" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="643.0" y="57.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">完整性核验</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="643.0" y="85.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">摘要及回归用例</text>
+<polyline points="487,62 536,62" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="536,62 523.0,68.2 523.0,55.8" fill="#536D82"/>
+<rect x="799" y="19" width="214" height="86" rx="6" fill="#173655" stroke="#173655" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="906.0" y="57.0" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">激活事务</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="906.0" y="85.0" font-size="19.5" fill="#DBE6F3" font-weight="400" text-anchor="middle">切换活动指针</text>
+<polyline points="750,62 799,62" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="799,62 786.0,68.2 786.0,55.8" fill="#536D82"/>
+<polyline points="117,105 117,215" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="117,215 110.8,202.0 123.2,202.0" fill="#536D82"/>
+<rect x="10" y="215" width="282" height="84" rx="6" fill="#FFF2DC" stroke="#D9A769" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="151.0" y="252.0" font-size="22" fill="#7C460F" font-weight="700" text-anchor="middle">提交失败</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="151.0" y="280.0" font-size="19.5" fill="#83541D" font-weight="400" text-anchor="middle">全部回滚</text>
+<polyline points="380,105 380,159 500,159 500,215" fill="none" stroke="#996222" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="500,215 493.8,202.0 506.2,202.0" fill="#996222"/>
+<polyline points="643,105 643,159 500,159" fill="none" stroke="#996222" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="359" y="215" width="282" height="84" rx="6" fill="#FFF2DC" stroke="#D9A769" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="500.0" y="252.0" font-size="22" fill="#7C460F" font-weight="700" text-anchor="middle">构建或核验失败</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="500.0" y="280.0" font-size="19.5" fill="#83541D" font-weight="400" text-anchor="middle">保留上一完整发布</text>
+<polyline points="905,105 905,215" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="905,215 898.8,202.0 911.2,202.0" fill="#11786D"/>
+<rect x="714" y="215" width="299" height="84" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="863.5" y="252.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">查询固定单一版本</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="863.5" y="280.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">最新权限始终生效</text>
+</svg>

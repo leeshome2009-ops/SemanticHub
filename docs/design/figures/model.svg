@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="324" viewBox="0 0 1024 324"><rect width="1024" height="324" fill="#ffffff"/>
+<rect x="8" y="13" width="214" height="78" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="115.0" y="47.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">语义资产</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="115.0" y="75.0" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">稳定 ID</text>
+<rect x="272" y="13" width="214" height="78" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="379.0" y="47.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">资产修订</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="379.0" y="75.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">内容与关系</text>
+<polyline points="222,52 272,52" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="272,52 259.0,58.2 259.0,45.8" fill="#536D82"/>
+<rect x="536" y="13" width="214" height="78" rx="6" fill="#173655" stroke="#173655" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="643.0" y="47.0" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">发布条目</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="643.0" y="75.0" font-size="19.5" fill="#DBE6F3" font-weight="400" text-anchor="middle">修订选择</text>
+<polyline points="486,52 536,52" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="536,52 523.0,58.2 523.0,45.8" fill="#536D82"/>
+<rect x="800" y="13" width="214" height="78" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="907.0" y="47.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">查询计划</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="907.0" y="75.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">固定发布版本</text>
+<polyline points="750,52 800,52" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="800,52 787.0,58.2 787.0,45.8" fill="#536D82"/>
+<rect x="8" y="221" width="214" height="79" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="115.0" y="255.5" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">术语与关系</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="115.0" y="283.5" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">角色及适用期</text>
+<rect x="272" y="221" width="214" height="79" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="379.0" y="255.5" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">实现绑定</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="379.0" y="283.5" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">粒度与能力</text>
+<rect x="536" y="221" width="214" height="79" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="643.0" y="255.5" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">认证记录</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="643.0" y="283.5" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">范围与证据</text>
+<rect x="800" y="221" width="214" height="79" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="907.0" y="255.5" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">执行记录</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="907.0" y="283.5" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">策略与快照</text>
+<polyline points="115,221 115,156 328,156 328,91" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="328,91 334.2,104.0 321.8,104.0" fill="#536D82"/>
+<polyline points="405,91 405,221" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="405,221 398.8,208.0 411.2,208.0" fill="#536D82"/>
+<polyline points="486,260 536,260" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="536,260 523.0,266.2 523.0,253.8" fill="#536D82"/>
+<polyline points="643,221 643,91" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="643,91 649.2,104.0 636.8,104.0" fill="#536D82"/>
+<polyline points="907,91 907,221" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="907,221 900.8,208.0 913.2,208.0" fill="#11786D"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="213" y="142" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">指向修订</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="456" y="166" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">映射</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="693" y="166" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">放行</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="960" y="166" font-size="20" fill="#536D82" font-weight="400" text-anchor="middle">派发</text>
+</svg>

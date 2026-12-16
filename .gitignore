@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
-runtime/
+/runtime/
 .env
 *.sqlite*
 ui/node_modules/
@@ -9,3 +9,5 @@ ui/dist/
 *.log
 
 .ruff_cache/
+
+semantic-runtime/target/

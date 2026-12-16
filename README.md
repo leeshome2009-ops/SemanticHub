@@ -4,6 +4,10 @@
 
 前端使用 React、TypeScript 和 Vite。FastAPI 提供同源静态站点和 JSON API。SQLite 保存资产版本、审核单、授权、关系和操作日志。图谱使用有向边记录依赖、引用、分析维度、计算因子和业务影响。当前以一至二度查询为主，单独部署图数据库并非启动条件。
 
+## V2 设计与 Java 试点
+
+[系统与架构设计文档](docs/design/README.md) 提供 Markdown、Word 和 PDF 版本。[Java 21 语义运行时](semantic-runtime/README.md) 独立验证了受限中文问句、口径澄清、SemQL 绑定、参数化编译、执行和回查。当前仅使用固定的六项指标和合成数据，尚未对接 V1 的动态发布或企业数仓。以下原有命令启动 V1 Python 平台。
+
 ## 启动演示
 
 需要 Python 3.11 或更高版本及 Bash。源码首次构建需要 Node.js 22.12 以上和 npm。下载包自带构建后的前端，直接启动只需 Python 依赖。首次安装时需要可访问依赖仓库。

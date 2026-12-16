@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="635" viewBox="0 0 1024 635"><rect width="1024" height="635" fill="#ffffff"/>
+<rect x="9" y="124" width="1006" height="132" rx="8" fill="#EEF4FA" stroke="#ADC3D9" stroke-width="1.6"/>
+<rect x="10" y="10" width="320" height="77" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="170.0" y="43.5" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">数据来源</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="170.0" y="71.5" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">业务库 · Hive · MPP</text>
+<polyline points="170,87 170,144" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="170,144 163.8,131.0 176.2,131.0" fill="#536D82"/>
+<rect x="352" y="10" width="320" height="77" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="512.0" y="43.5" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">报表与代码</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="512.0" y="71.5" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">帆软 · SmartBI · SQL</text>
+<polyline points="512,87 512,144" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="512,144 505.8,131.0 518.2,131.0" fill="#536D82"/>
+<rect x="694" y="10" width="320" height="77" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="854.0" y="43.5" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">正向建模</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="854.0" y="71.5" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">业务解释 · 技术绑定</text>
+<polyline points="854,87 854,144" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="854,144 847.8,131.0 860.2,131.0" fill="#536D82"/>
+<rect x="32" y="144" width="276" height="88" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="170.0" y="183.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">采集与证据</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="170.0" y="211.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">批次 · 游标 · 来源</text>
+<rect x="374" y="144" width="276" height="88" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="512.0" y="183.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">候选复核</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="512.0" y="211.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">语义差异 · 审批</text>
+<polyline points="308,188 374,188" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="374,188 361.0,194.2 361.0,181.8" fill="#536D82"/>
+<rect x="716" y="144" width="276" height="88" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="854.0" y="183.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">编译与对账</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="854.0" y="211.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">静态校验 · 数值验证</text>
+<polyline points="650,188 716,188" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="716,188 703.0,194.2 703.0,181.8" fill="#536D82"/>
+<polyline points="854,232 854,289" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="854,289 847.8,276.0 860.2,276.0" fill="#536D82"/>
+<rect x="350" y="289" width="665" height="78" rx="6" fill="#173655" stroke="#173655" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="682.5" y="323.0" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">不可变发布包与只读索引</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="682.5" y="351.0" font-size="19.5" fill="#DBE6F3" font-weight="400" text-anchor="middle">定义修订  ·  关系  ·  授权依赖  ·  实现覆盖</text>
+<polyline points="400,367 400,427" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="400,427 393.8,414.0 406.2,414.0" fill="#536D82"/>
+<polyline points="646,367 646,427" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="646,427 639.8,414.0 652.2,414.0" fill="#536D82"/>
+<rect x="9" y="288" width="280" height="79" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="149.0" y="322.5" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">应用接入</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="149.0" y="350.5" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">Agent  ·  BI  ·  SDK</text>
+<polyline points="149,367 149,427" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="149,427 142.8,414.0 155.2,414.0" fill="#536D82"/>
+<rect x="9" y="427" width="222" height="84" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="120.0" y="464.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">网关与授权</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="120.0" y="492.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">验证最终用户</text>
+<rect x="270" y="427" width="222" height="84" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="381.0" y="464.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">解析与澄清</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="381.0" y="492.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">语义约束绑定</text>
+<polyline points="231,469 270,469" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="270,469 257.0,475.2 257.0,462.8" fill="#11786D"/>
+<rect x="531" y="427" width="222" height="84" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="642.0" y="464.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">受限计划</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="642.0" y="492.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">预算与水位</text>
+<polyline points="492,469 531,469" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="531,469 518.0,475.2 518.0,462.8" fill="#11786D"/>
+<rect x="792" y="427" width="222" height="84" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="903.0" y="464.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">受控执行</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="903.0" y="492.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">服务或分析库</text>
+<polyline points="753,469 792,469" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="792,469 779.0,475.2 779.0,462.8" fill="#11786D"/>
+<polyline points="120,571 120,511" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="7,5"/>
+<polygon points="120,511 126.2,524.0 113.8,524.0" fill="#536D82"/>
+<polyline points="381,571 381,511" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="7,5"/>
+<polygon points="381,511 387.2,524.0 374.8,524.0" fill="#536D82"/>
+<polyline points="642,571 642,511" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="7,5"/>
+<polygon points="642,511 648.2,524.0 635.8,524.0" fill="#536D82"/>
+<polyline points="903,571 903,511" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="7,5"/>
+<polygon points="903,511 909.2,524.0 896.8,524.0" fill="#536D82"/>
+<rect x="9" y="571" width="1006" height="57" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="512.0" y="607.5" font-size="21" fill="#223C52" font-weight="700" text-anchor="middle">共享保障      策略决策     /     数据质量     /     审计追踪     /     监控告警</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="247" viewBox="0 0 1024 247"><rect width="1024" height="247" fill="#ffffff"/>
+<rect x="8" y="31" width="171" height="88" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="93.5" y="70.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">草稿</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="93.5" y="98.0" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">来源可追溯</text>
+<rect x="217" y="31" width="171" height="88" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="302.5" y="70.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">待复核</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="302.5" y="98.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">业务与技术</text>
+<polyline points="179,75 217,75" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="217,75 204.0,81.2 204.0,68.8" fill="#536D82"/>
+<rect x="426" y="31" width="171" height="88" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="511.5" y="70.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">已认证</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="511.5" y="98.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">组合已验证</text>
+<polyline points="388,75 426,75" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="426,75 413.0,81.2 413.0,68.8" fill="#536D82"/>
+<rect x="635" y="31" width="171" height="88" rx="6" fill="#173655" stroke="#173655" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="720.5" y="70.0" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">已发布</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="720.5" y="98.0" font-size="19.5" fill="#DBE6F3" font-weight="400" text-anchor="middle">活动版本</text>
+<polyline points="597,75 635,75" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="635,75 622.0,81.2 622.0,68.8" fill="#536D82"/>
+<rect x="844" y="31" width="171" height="88" rx="6" fill="#FFF2DC" stroke="#D9A769" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="929.5" y="70.0" font-size="22" fill="#7C460F" font-weight="700" text-anchor="middle">暂停执行</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="929.5" y="98.0" font-size="19.5" fill="#83541D" font-weight="400" text-anchor="middle">仍可查定义</text>
+<polyline points="806,75 844,75" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="844,75 831.0,81.2 831.0,68.8" fill="#536D82"/>
+<polyline points="303,119 303,174 94,174 94,119" fill="none" stroke="#996222" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="94,119 100.2,132.0 87.8,132.0" fill="#996222"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="200" y="206" font-size="20" fill="#996222" font-weight="700" text-anchor="middle">退回补证</text>
+<polyline points="930,119 930,175 512,175 512,119" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="512,119 518.2,132.0 505.8,132.0" fill="#11786D"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="720" y="206" font-size="20" fill="#11786D" font-weight="700" text-anchor="middle">修订或恢复后重新认证</text>
+</svg>

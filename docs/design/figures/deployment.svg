@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="616" viewBox="0 0 1024 616"><rect width="1024" height="616" fill="#ffffff"/>
+<rect x="8" y="10" width="1008" height="66" rx="6" fill="#173655" stroke="#173655" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="512.0" y="51.0" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">接入区     企业身份委托  ·  入口网关  ·  按租户限流</text>
+<rect x="9" y="120" width="485" height="232" rx="8" fill="#F1F6FA" stroke="#A7BCD0" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="251" y="156" font-size="23" fill="#183A58" font-weight="700" text-anchor="middle">应用故障域 A</text>
+<rect x="29" y="177" width="445" height="60" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="251.5" y="215.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">无状态解析与计划实例</text>
+<rect x="29" y="264" width="445" height="60" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="251.5" y="302.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">采集与发布任务实例</text>
+<polyline points="247,76 247,120" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="247,120 240.8,107.0 253.2,107.0" fill="#536D82"/>
+<polyline points="251,352 251,406" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="251,406 244.8,393.0 257.2,393.0" fill="#536D82"/>
+<rect x="529" y="120" width="485" height="232" rx="8" fill="#F1F6FA" stroke="#A7BCD0" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="771" y="156" font-size="23" fill="#183A58" font-weight="700" text-anchor="middle">应用故障域 B</text>
+<rect x="549" y="177" width="445" height="60" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="771.5" y="215.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">无状态解析与计划实例</text>
+<rect x="549" y="264" width="445" height="60" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="771.5" y="302.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">采集与发布任务实例</text>
+<polyline points="767,76 767,120" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="767,120 760.8,107.0 773.2,107.0" fill="#536D82"/>
+<polyline points="771,352 771,406" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="771,406 764.8,393.0 777.2,393.0" fill="#536D82"/>
+<rect x="8" y="406" width="483" height="93" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="249.5" y="447.5" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">平台存储区</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="249.5" y="475.5" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">PostgreSQL 主备  ·  对象存储</text>
+<rect x="532" y="406" width="483" height="93" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="773.5" y="447.5" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">在线读取与任务状态</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="773.5" y="475.5" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">版本索引  ·  缓存  ·  持久任务</text>
+<polyline points="494,207 512,207 512,543" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="512,543 505.8,530.0 518.2,530.0" fill="#11786D"/>
+<polyline points="529,207 512,207" fill="none" stroke="#11786D" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="8" y="543" width="1000" height="70" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="508.0" y="586.0" font-size="21" fill="#0B514C" font-weight="700" text-anchor="middle">受信数据区     执行适配器  ·  授权视图  ·  内部查询服务</text>
+</svg>

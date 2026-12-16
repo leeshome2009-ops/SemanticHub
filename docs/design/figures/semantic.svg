@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="315" viewBox="0 0 1024 315"><rect width="1024" height="315" fill="#ffffff"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="143" y="30" font-size="21" fill="#536D82" font-weight="700" text-anchor="middle">业务语言</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="507" y="30" font-size="21" fill="#536D82" font-weight="700" text-anchor="middle">认证口径</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="881" y="30" font-size="21" fill="#536D82" font-weight="700" text-anchor="middle">物理与消费</text>
+<rect x="10" y="53" width="266" height="86" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="143.0" y="91.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">术语与同义词</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="143.0" y="119.0" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">GMV  ·  交易域</text>
+<rect x="10" y="212" width="266" height="86" rx="6" fill="#F4F6F8" stroke="#ADBFCB" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="143.0" y="250.0" font-size="22" fill="#223C52" font-weight="700" text-anchor="middle">实体与事件</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="143.0" y="278.0" font-size="19.5" fill="#445D70" font-weight="400" text-anchor="middle">订单  ·  支付成功</text>
+<rect x="368" y="53" width="280" height="86" rx="6" fill="#173655" stroke="#173655" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="508.0" y="91.0" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">支付金额</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="508.0" y="119.0" font-size="19.5" fill="#DBE6F3" font-weight="400" text-anchor="middle">实付金额求和</text>
+<rect x="368" y="212" width="280" height="86" rx="6" fill="#EBF2FA" stroke="#8FAFCF" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="508.0" y="250.0" font-size="22" fill="#163756" font-weight="700" text-anchor="middle">事实与维度</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="508.0" y="278.0" font-size="19.5" fill="#385E81" font-weight="400" text-anchor="middle">订单粒度  ·  成交渠道</text>
+<rect x="748" y="53" width="266" height="86" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="881.0" y="91.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">报表与 Agent</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="881.0" y="119.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">使用位置和引用版本</text>
+<rect x="748" y="212" width="266" height="86" rx="6" fill="#DCF3EE" stroke="#67AFA4" stroke-width="1.6"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="881.0" y="250.0" font-size="22" fill="#0B514C" font-weight="700" text-anchor="middle">受控实现</text>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="881.0" y="278.0" font-size="19.5" fill="#28615B" font-weight="400" text-anchor="middle">数据服务或认证视图</text>
+<polyline points="276,96 368,96" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="368,96 355.0,102.2 355.0,89.8" fill="#536D82"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="322.0" y="83" font-size="19" fill="#536D82" font-weight="400" text-anchor="middle">绑定</text>
+<polyline points="276,255 368,255" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="368,255 355.0,261.2 355.0,248.8" fill="#536D82"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="322.0" y="242" font-size="19" fill="#536D82" font-weight="400" text-anchor="middle">建模</text>
+<polyline points="648,96 748,96" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="748,96 735.0,102.2 735.0,89.8" fill="#536D82"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="698.0" y="83" font-size="19" fill="#536D82" font-weight="400" text-anchor="middle">引用</text>
+<polyline points="748,255 648,255" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="648,255 661.0,248.8 661.0,261.2" fill="#536D82"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="698.0" y="242" font-size="19" fill="#536D82" font-weight="400" text-anchor="middle">映射</text>
+<polyline points="508,212 508,139" fill="none" stroke="#536D82" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<polygon points="508,139 514.2,152.0 501.8,152.0" fill="#536D82"/>
+<text font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif" x="524" y="182" font-size="19" fill="#536D82" font-weight="400" text-anchor="start">聚合</text>
+</svg>
