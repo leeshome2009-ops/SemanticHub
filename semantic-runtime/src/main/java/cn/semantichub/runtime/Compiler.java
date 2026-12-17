@@ -10,7 +10,10 @@ import org.springframework.stereotype.Component;
 class Compiler {
   private final NamedParameterJdbcTemplate db;
 
-  Compiler(NamedParameterJdbcTemplate db) {
+  private final Trade trade;
+
+  Compiler(NamedParameterJdbcTemplate db, Trade trade) {
+    this.trade = trade;
     this.db = db;
   }
 
@@ -18,23 +21,26 @@ class Compiler {
 
   /** Only enum-controlled fragments enter SQL. All query and policy values are bound. */
   Plan compile(SemQL query, Caller caller) {
-    if (rejection(query) != null || caller.channels().isEmpty())
+    if (trade.rejection(query) != null || caller.channels().isEmpty())
       throw new IllegalArgumentException("Unbound or unauthorized intent");
-    var args =
-        Map.<String, Object>of(
-            "start",
-            query.start().atStartOfDay(),
-            "until",
-            query.endExclusive().atStartOfDay(),
-            "allowed",
-            caller.channels(),
-            "state",
-            "SUCCESS");
-    String filter = " WHERE state = :state AND channel IN (:allowed) AND ";
-    String payment = " FROM payment" + filter + "paid_at >= :start AND paid_at < :until";
-    String refund = " FROM refund" + filter + "refunded_at >= :start AND refunded_at < :until";
+    var args = DimensionAccess.parameters(query, caller);
+    String payment =
+        " FROM payment p"
+            + (query.uses(REGION) ? DimensionAccess.JOIN : "")
+            + DimensionAccess.SCOPE;
+    String refund =
+        " FROM refund WHERE state=:state AND channel IN (:allowed) AND refunded_at>=:start AND"
+            + " refunded_at<:until";
+    if (query.filters().containsKey(CHANNEL)) {
+      payment += " AND p.channel IN (:wantedChannels)";
+      args.put("wantedChannels", query.filters().get(CHANNEL));
+    }
+    if (query.filters().containsKey(REGION)) {
+      payment += " AND d.region_code IN (:wantedRegions)";
+      args.put("wantedRegions", query.filters().get(REGION));
+    }
     String total = "COALESCE(SUM(amount),0)";
-    var op = metric(query.metric()).op();
+    var op = trade.metric(query.metric()).op();
     if (op == Op.NET_FLOW) {
       // Period totals over disjoint events. Never join payment rows to refund rows.
       String sql =
@@ -59,25 +65,36 @@ class Compiler {
           case SUM_PAID, REFUNDS -> total;
           case NET_FLOW -> throw new IllegalStateException();
         };
-    boolean grouped = !query.groupBy().isEmpty();
+    var groups =
+        query.groupBy().stream()
+            .map(
+                id ->
+                    switch (id) {
+                      case CHANNEL -> "p.channel";
+                      case REGION -> "d.region_code";
+                      default -> throw new IllegalArgumentException("Unbound group");
+                    })
+            .toList();
+    String group = String.join(", ", groups);
     return new Plan(
         "SELECT "
-            + (grouped ? "channel, " : "")
+            + (groups.isEmpty() ? "" : group + ", ")
             + measure
             + " AS amount_value"
             + (op == Op.REFUNDS ? refund : payment)
-            + (grouped ? " GROUP BY channel ORDER BY channel" : ""),
+            + (groups.isEmpty() ? "" : " GROUP BY " + group + " ORDER BY " + group),
         args);
   }
 
   List<Map<String, Object>> execute(Plan plan, SemQL q) {
-    var op = metric(q.metric()).op();
+    var op = trade.metric(q.metric()).op();
     return db.query(
         plan.sql(),
         plan.parameters(),
         (r, n) -> {
           var row = new LinkedHashMap<String, Object>();
-          if (!q.groupBy().isEmpty()) row.put("channel", r.getString("channel"));
+          if (q.groupBy().contains(CHANNEL)) row.put("channel", r.getString("channel"));
+          if (q.groupBy().contains(REGION)) row.put("region", r.getString("region_code"));
           var value = r.getBigDecimal("amount_value");
           int scale = op == Op.BUYERS || op == Op.ORDERS ? 0 : 2;
           row.put("value", value == null ? null : value.setScale(scale).toPlainString());

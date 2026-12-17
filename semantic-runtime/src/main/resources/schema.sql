@@ -1,7 +1,13 @@
 -- Only synthetic fixtures. REFUND stores the authorized channel at the time of sale.
 CREATE TABLE payment (
  order_id VARCHAR PRIMARY KEY, buyer VARCHAR NOT NULL, channel VARCHAR NOT NULL,
- paid_at TIMESTAMP NOT NULL, amount DECIMAL(19,2) NOT NULL, state VARCHAR NOT NULL
+ paid_at TIMESTAMP NOT NULL, amount DECIMAL(19,2) NOT NULL, state VARCHAR NOT NULL,
+ store_id VARCHAR NOT NULL
+);
+CREATE TABLE dim_store (
+ store_id VARCHAR NOT NULL, store_name VARCHAR NOT NULL, region_code VARCHAR NOT NULL,
+ region_name VARCHAR NOT NULL, valid_from TIMESTAMP NOT NULL, valid_until TIMESTAMP NOT NULL,
+ PRIMARY KEY (store_id,valid_from), CHECK(valid_from<valid_until)
 );
 CREATE TABLE refund (
  refund_id VARCHAR PRIMARY KEY, order_id VARCHAR NOT NULL REFERENCES payment,

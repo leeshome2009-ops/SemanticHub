@@ -1,5 +1,7 @@
 # SemanticHub 公司级语义资产管理平台设计
 
+> **最新实现补充**　[全量初始化、业务本体与 DFX](initialization.md) · [企业内部数据接入指南](../enterprise-integration.md) · [10 页 PDF](editions/SemanticHub-Enterprise-Integration.pdf)。下方原评审稿及 Word、PDF 版保留早期基线，当前接口与测试以增补说明和源码为准。
+
 两份文档面向同一套 V2 方案。PDF 适合评审，Word 便于批注，Markdown 便于跟踪修订。参考材料包括项目方提供的腾讯 DataBuddy 方案整理稿、仓库 v1.1 实现与[隔离评审](../production-readiness.md)。没有核验微信文章原文，其中提及的准确率不代表本项目表现。
 
 | 文档 | 主要内容 | 在线阅读 | 评审版 | 编辑版 |

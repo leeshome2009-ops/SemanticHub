@@ -1,0 +1,157 @@
+{
+  "release": "trade-r18",
+  "metrics": [
+    {
+      "id": "trade.paid_amount@2.0.0",
+      "name": "支付金额",
+      "unit": "CNY",
+      "definition": "按支付成功日汇总实付金额，不冲减后续退款。",
+      "op": "SUM_PAID",
+      "aliases": [
+        "gmv",
+        "成交额",
+        "支付金额"
+      ],
+      "dimensions": [
+        "trade.channel",
+        "trade.region"
+      ],
+      "reference": {
+        "source": "合成交易口径手册",
+        "revision": "2025.03",
+        "section": "第 1 节"
+      }
+    },
+    {
+      "id": "trade.refund_amount@1.2.0",
+      "name": "退款金额",
+      "unit": "CNY",
+      "definition": "按成功退款发生日汇总。",
+      "op": "REFUNDS",
+      "aliases": [
+        "退款金额",
+        "成功退款额"
+      ],
+      "dimensions": [],
+      "reference": {
+        "source": "合成交易口径手册",
+        "revision": "2025.03",
+        "section": "第 2 节"
+      }
+    },
+    {
+      "id": "trade.paid_orders@1.0.0",
+      "name": "支付订单数",
+      "unit": "笔",
+      "definition": "整段期间的成功支付订单去重。",
+      "op": "ORDERS",
+      "aliases": [
+        "支付订单数",
+        "支付单量"
+      ],
+      "dimensions": [
+        "trade.channel",
+        "trade.region"
+      ],
+      "reference": {
+        "source": "合成交易口径手册",
+        "revision": "2025.03",
+        "section": "第 3 节"
+      }
+    },
+    {
+      "id": "trade.buyers@1.0.0",
+      "name": "支付人数",
+      "unit": "人",
+      "definition": "整段期间的成功支付买家去重，跨组不可相加。",
+      "op": "BUYERS",
+      "aliases": [
+        "支付人数",
+        "支付用户数",
+        "购买人数"
+      ],
+      "dimensions": [
+        "trade.channel",
+        "trade.region"
+      ],
+      "reference": {
+        "source": "合成交易口径手册",
+        "revision": "2025.03",
+        "section": "第 4 节"
+      }
+    },
+    {
+      "id": "trade.per_order@1.0.0",
+      "name": "每单支付金额",
+      "unit": "CNY/order",
+      "definition": "实付总额除以去重订单数，分母为零时为空。",
+      "op": "PER_ORDER",
+      "aliases": [
+        "每单支付金额",
+        "单均支付金额"
+      ],
+      "dimensions": [
+        "trade.channel",
+        "trade.region"
+      ],
+      "reference": {
+        "source": "合成交易口径手册",
+        "revision": "2025.03",
+        "section": "第 5 节"
+      }
+    },
+    {
+      "id": "trade.net_flow@3.0.0",
+      "name": "发生期净额",
+      "unit": "CNY",
+      "definition": "期间支付成功金额减同一期间成功退款，含以前支付订单的退款。",
+      "op": "NET_FLOW",
+      "aliases": [
+        "发生期净额",
+        "净支付金额"
+      ],
+      "dimensions": [],
+      "reference": {
+        "source": "合成交易口径手册",
+        "revision": "2025.03",
+        "section": "第 6 节"
+      }
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "trade.channel",
+      "name": "销售渠道",
+      "member_aliases": {
+        "App": [
+          "移动端",
+          "手机端"
+        ],
+        "Web": [
+          "网页端",
+          "官网"
+        ]
+      }
+    },
+    {
+      "id": "trade.region",
+      "name": "经营大区",
+      "member_aliases": {
+        "EAST": [
+          "华东",
+          "东区",
+          "沿海区"
+        ],
+        "SOUTH": [
+          "华南",
+          "南区",
+          "沿海区"
+        ],
+        "NORTH": [
+          "华北",
+          "北区"
+        ]
+      }
+    }
+  ]
+}

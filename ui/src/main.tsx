@@ -38,6 +38,7 @@ import {
   Sources,
   Reverse,
 } from "./govern";
+import { Initialize } from "./initialize";
 import { Agent, Analysis } from "./intelligence";
 import "./styles.css";
 function readHash() {
@@ -130,7 +131,12 @@ function App() {
   };
   const reload = async () => {
     try {
-      set(await api("state"));
+      const state = await api("state");
+      if (!location.hash && state.role.id === "admin" && !state.assets.length) {
+        location.hash = "init";
+        navigate({ p: "init", k: "" });
+      }
+      set(state);
       fail("");
     } catch (e: any) {
       fail(e.status === 401 ? "login" : e.message);
@@ -221,7 +227,7 @@ function App() {
   const admin = data.role.id === "admin",
     editor = admin || data.role.id === "editor";
   const can = (k: string) =>
-    ["roles", "audit"].includes(k)
+    ["roles", "audit", "init"].includes(k)
       ? admin
       : ["review", "extract"].includes(k)
         ? editor
@@ -421,7 +427,9 @@ function App() {
             </div>
           </header>
           <main key={page + route.k}>
-            {page === "graph" ? (
+            {page === "init" ? (
+              <Initialize />
+            ) : page === "graph" ? (
               <Graph />
             ) : page === "agent" ? (
               <Agent />

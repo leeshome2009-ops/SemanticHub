@@ -1,28 +1,42 @@
 package cn.semantichub.runtime;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Immutable, hand-reviewed bindings for the synthetic release only. */
+/** One signed-off vocabulary per process. Only code-defined operations can compile. */
+@Component
 final class Trade {
-  static final String RELEASE = "trade-r17";
   static final LocalDate FROM = LocalDate.parse("2025-03-02");
   static final LocalDate UNTIL = LocalDate.parse("2025-03-11");
   static final LocalDate LAST_WEEK = LocalDate.parse("2025-03-03");
   static final String CHANNEL = "trade.channel";
+  static final String REGION = "trade.region";
   static final String NET = "trade.net_flow@3.0.0";
   static final String PAID = "trade.paid_amount@2.0.0";
 
   enum Op {
-    SUM_PAID,
-    ORDERS,
-    BUYERS,
-    PER_ORDER,
-    REFUNDS,
-    NET_FLOW
+    SUM_PAID("CNY"),
+    ORDERS("笔"),
+    BUYERS("人"),
+    PER_ORDER("CNY/order"),
+    REFUNDS("CNY"),
+    NET_FLOW("CNY");
+    final String unit;
+
+    Op(String unit) {
+      this.unit = unit;
+    }
   }
+
+  record Reference(String source, String revision, String section) {}
 
   record Metric(
       String id,
@@ -31,76 +45,120 @@ final class Trade {
       String definition,
       Op op,
       List<String> aliases,
-      List<String> dimensions) {}
+      List<String> dimensions,
+      Reference reference) {}
 
-  record SemQL(String metric, LocalDate start, LocalDate endExclusive, List<String> groupBy) {}
+  record Dimension(String id, String name, Map<String, List<String>> memberAliases) {}
 
-  static final List<Metric> METRICS =
-      List.of(
-          new Metric(
-              PAID,
-              "支付金额",
-              "CNY",
-              "按支付成功日汇总实付金额，不冲减后续退款。",
-              Op.SUM_PAID,
-              List.of("gmv", "成交额", "支付金额"),
-              List.of(CHANNEL)),
-          new Metric(
-              "trade.refund_amount@1.2.0",
-              "退款金额",
-              "CNY",
-              "按成功退款发生日汇总。",
-              Op.REFUNDS,
-              List.of("退款金额", "成功退款额"),
-              List.of()),
-          new Metric(
-              "trade.paid_orders@1.0.0",
-              "支付订单数",
-              "笔",
-              "整段期间的成功支付订单去重。",
-              Op.ORDERS,
-              List.of("支付订单数", "支付单量"),
-              List.of(CHANNEL)),
-          new Metric(
-              "trade.buyers@1.0.0",
-              "支付人数",
-              "人",
-              "整段期间的成功支付买家去重，跨组不可相加。",
-              Op.BUYERS,
-              List.of("支付人数", "支付用户数", "购买人数"),
-              List.of(CHANNEL)),
-          new Metric(
-              "trade.per_order@1.0.0",
-              "每单支付金额",
-              "CNY/order",
-              "实付总额除以去重订单数，分母为零时为空。",
-              Op.PER_ORDER,
-              List.of("每单支付金额", "单均支付金额"),
-              List.of(CHANNEL)),
-          new Metric(
-              NET,
-              "发生期净额",
-              "CNY",
-              "期间支付成功金额减同一期间成功退款，含以前支付订单的退款。",
-              Op.NET_FLOW,
-              List.of("发生期净额", "净支付金额"),
-              List.of()));
+  record Release(String release, List<Metric> metrics, List<Dimension> dimensions) {}
 
-  static Metric metric(String id) {
-    return METRICS.stream()
+  record SemQL(
+      String metric,
+      LocalDate start,
+      LocalDate endExclusive,
+      List<String> groupBy,
+      Map<String, List<String>> filters) {
+    SemQL {
+      if (filters == null) filters = Map.of();
+    }
+
+    SemQL(String metric, LocalDate start, LocalDate endExclusive, List<String> groupBy) {
+      this(metric, start, endExclusive, groupBy, Map.of());
+    }
+
+    boolean uses(String dimension) {
+      return groupBy.contains(dimension) || filters.containsKey(dimension);
+    }
+  }
+
+  final Release catalog;
+  final String fingerprint;
+
+  Trade(ObjectMapper json, @Value("${hub.v2.catalog:}") String file) throws IOException {
+    var resource =
+        file.isBlank() ? new ClassPathResource("trade.json") : new FileSystemResource(file);
+    try (var stream = resource.getInputStream()) {
+      byte[] raw = stream.readNBytes(512001);
+      require(raw.length <= 512000);
+      catalog = json.readValue(raw, Release.class);
+      fingerprint = RuntimeApi.digest(json.writeValueAsString(catalog));
+    }
+    validate(catalog);
+  }
+
+  private static void require(boolean valid) {
+    if (!valid) throw new IllegalArgumentException("Invalid semantic release");
+  }
+
+  static void validate(Release c) {
+    require(c.release().matches("[a-zA-Z0-9._-]{1,60}") && c.metrics().size() <= 100);
+    var ids = new HashSet<String>();
+    var names = new HashSet<String>();
+    var dimensions = new HashSet<String>();
+    for (var d : c.dimensions()) {
+      require(dimensions.add(d.id()) && !d.name().isBlank() && d.memberAliases().size() <= 100);
+      for (var entry : d.memberAliases().entrySet()) {
+        require(entry.getKey().matches("[A-Za-z0-9_]{1,40}"));
+        require(entry.getValue().stream().allMatch(s -> !s.isBlank() && s.length() <= 40));
+      }
+    }
+    require(dimensions.equals(Set.of(CHANNEL, REGION)));
+    for (var m : c.metrics()) {
+      require(ids.add(m.id()) && m.id().matches("trade[.][a-z_0-9]+@[0-9]+[.][0-9]+[.][0-9]+"));
+      require(!m.name().isBlank() && m.unit().equals(m.op().unit) && !m.definition().isBlank());
+      require(
+          !m.reference().source().isBlank()
+              && !m.reference().revision().isBlank()
+              && !m.reference().section().isBlank());
+      require(
+          dimensions.containsAll(m.dimensions())
+              && Set.copyOf(m.dimensions()).size() == m.dimensions().size());
+      if (m.op() == Op.NET_FLOW || m.op() == Op.REFUNDS) require(m.dimensions().isEmpty());
+      if (NET.equals(m.id())) require(m.op() == Op.NET_FLOW);
+      if (PAID.equals(m.id())) require(m.op() == Op.SUM_PAID);
+      require(m.aliases().contains(m.name()));
+      for (String alias : m.aliases())
+        require(
+            !alias.isBlank()
+                && alias.length() <= 80
+                && alias.equals(normalize(alias))
+                && names.add(alias));
+    }
+    require(ids.containsAll(List.of(PAID, NET)));
+  }
+
+  static String normalize(String s) {
+    return s.toLowerCase(Locale.ROOT).replaceAll("[\\s　]+", "");
+  }
+
+  Metric metric(String id) {
+    return catalog.metrics().stream()
         .filter(m -> m.id().equals(id))
         .findFirst()
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 
-  static String rejection(SemQL q) {
+  Dimension dimension(String id) {
+    return catalog.dimensions().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow();
+  }
+
+  String rejection(SemQL q) {
     Metric m = metric(q.metric());
     if (q.start() == null
         || q.endExclusive() == null
         || q.groupBy() == null
         || !q.start().isBefore(q.endExclusive())) return "invalid_semql";
     if (q.start().isBefore(FROM) || q.endExclusive().isAfter(UNTIL)) return "data_not_ready";
-    if (!q.groupBy().isEmpty() && !m.dimensions().equals(q.groupBy())) return "unsupported";
+    if (q.groupBy().size() > 2
+        || new HashSet<>(q.groupBy()).size() != q.groupBy().size()
+        || !m.dimensions().containsAll(q.groupBy())
+        || !m.dimensions().containsAll(q.filters().keySet())) return "unsupported";
+    for (var v : q.filters().values())
+      if (v == null
+          || v.isEmpty()
+          || v.size() > 20
+          || v.stream().anyMatch(x -> x == null || x.isBlank() || x.length() > 40)
+          || new HashSet<>(v).size() != v.size()) return "invalid_semql";
     return null;
   }
 }

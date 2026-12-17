@@ -181,4 +181,116 @@ class RuntimeApiTest {
     }
     call(execute(plan(ask("上周退款金额", TRADE), TRADE), "repeat"), TRADE, 409);
   }
+
+  @Test
+  void factAndHistoricalPath() throws Exception {
+    var regional = run(ask("上周按大区看GMV", TRADE), TRADE);
+    assertEquals("EAST", regional.at("/rows/0/region").asText());
+    assertEquals("100.00", regional.at("/rows/0/value").asText());
+    assertEquals("SOUTH", regional.at("/rows/1/region").asText());
+    assertEquals("60.00", regional.at("/rows/1/value").asText());
+    var earlier = query(Trade.PAID, "2025-03-02", "2025-03-03", Trade.CHANNEL, Trade.REGION);
+    var one = run(call(send("bind", earlier), TRADE, 200), TRADE);
+    assertEquals("NORTH", one.at("/rows/0/region").asText());
+    assertEquals("Web", one.at("/rows/0/channel").asText());
+    assertEquals("80.00", one.at("/rows/0/value").asText());
+    var filtered = ask("上周东区手机端的GMV", TRADE);
+    assertEquals("EAST", filtered.at("/semql/filters/trade.region/0").asText());
+    assertEquals("App", filtered.at("/semql/filters/trade.channel/0").asText());
+    assertEquals(2, filtered.at("/context/paths").size());
+    assertEquals("合成交易口径手册", filtered.at("/context/reference/source").asText());
+    assertEquals("100.00", run(filtered, TRADE).at("/rows/0/value").asText());
+    assertEquals("60.00", run(ask("上周网页端GMV", TRADE), TRADE).at("/rows/0/value").asText());
+    assertFalse(ask("上周未知区GMV", TRADE).has("intent_ref"));
+  }
+
+  @Test
+  void ontologyIsMetricScoped() throws Exception {
+    var paid = call(get("/v2/ontology").param("metric", Trade.PAID), APP, 200);
+    assertEquals(2, paid.path("relations").size());
+    assertTrue(paid.path("actions").toString().contains("dimensions"));
+    assertFalse(paid.toString().contains("SOUTH"));
+    assertFalse(paid.has("intent_ref"));
+    var net = call(get("/v2/ontology").param("metric", Trade.NET), TRADE, 200);
+    assertEquals(2, net.path("entities").size());
+    assertTrue(net.path("relations").isEmpty());
+    assertFalse(net.path("actions").toString().contains("dimensions"));
+    call(get("/v2/ontology").param("metric", "unpublished"), APP, 404);
+  }
+
+  @Test
+  void boundedDiscovery() throws Exception {
+    var regions = query(Trade.PAID, "2025-03-03", "2025-03-10", Trade.REGION);
+    var all = call(send("dimensions", regions), TRADE, 200);
+    assertEquals(2, all.get("members").size());
+    assertFalse(all.toString().contains("NORTH"));
+    var scoped = call(send("dimensions", regions), APP, 200);
+    assertEquals(1, scoped.get("members").size());
+    assertFalse(scoped.toString().contains("SOUTH"));
+    var channels = query(Trade.PAID, "2025-03-03", "2025-03-10", Trade.CHANNEL);
+    assertEquals(
+        "App", call(send("dimensions", channels), APP, 200).at("/members/0/code").asText());
+    assertEquals("unresolved_member", ask("上周南区GMV", APP).path("status").asText());
+    var ambiguous = ask("上周沿海区GMV", TRADE);
+    assertEquals("needs_clarification", ambiguous.path("status").asText());
+    assertEquals(2, ambiguous.path("options").size());
+    assertFalse(ambiguous.has("intent_ref"));
+    assertFalse(ask("上周沿海区GMV", APP).toString().contains("SOUTH"));
+    assertEquals(
+        "unsupported",
+        call(
+                send("dimensions", query(Trade.NET, "2025-03-03", "2025-03-10", Trade.REGION)),
+                APP,
+                200)
+            .get("status")
+            .asText());
+  }
+
+  @Test
+  void validateFilters() throws Exception {
+    var q = new HashMap<>(query(Trade.PAID, "2025-03-03", "2025-03-10"));
+    for (var filters :
+        List.of(
+            Map.of(Trade.CHANNEL, List.of("Web")),
+            Map.of("unknown", List.of("App")),
+            Map.of(Trade.REGION, List.of("EAST", "OTHER")),
+            Map.of(Trade.CHANNEL, List.of()))) {
+      q.put("filters", filters);
+      assertFalse(call(send("bind", q), APP, 200).has("intent_ref"));
+    }
+    q.put("filters", Map.of(Trade.REGION, List.of("SOUTH", "EAST")));
+    assertEquals(
+        "160.00", run(call(send("bind", q), TRADE, 200), TRADE).at("/rows/0/value").asText());
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void badJoinFailsClosedAtEveryStage() throws Exception {
+    var intent = ask("上周按大区看GMV", TRADE);
+    var p = plan(intent, TRADE);
+    db.update("INSERT INTO dim_store VALUES ('S1','示例一店','WEST','华西','2025-03-02','2025-03-06')");
+    assertEquals("invalid_mapping", ask("上周按大区看GMV", TRADE).get("status").asText());
+    assertEquals("invalid_mapping", plan(intent, TRADE).get("status").asText());
+    var failed = call(execute(p, "broken"), TRADE, 200);
+    assertEquals("invalid_mapping", failed.get("status").asText());
+    assertFalse(failed.has("rows"));
+    db.update("DELETE FROM dim_store WHERE store_id='S1'");
+    assertFalse(ask("上周按大区看GMV", TRADE).has("intent_ref"));
+    assertEquals("160.00", run(ask("上周GMV", TRADE), TRADE).at("/rows/0/value").asText());
+  }
+
+  @Autowired Trade catalog;
+
+  @Test
+  void rejectInvalidRelease() {
+    var source = catalog.catalog;
+    var duplicate = new ArrayList<>(source.metrics());
+    duplicate.add(source.metrics().getFirst());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Trade.validate(new Trade.Release("bad", duplicate, source.dimensions())));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Trade.validate(new Trade.Release("bad", source.metrics(), List.of())));
+  }
 }

@@ -92,7 +92,8 @@ export function Detail({ code }: { code: string }) {
           <Network size={16} />
           在图谱中查看
         </button>
-        {editor && a.kind !== "table" && (
+        {a.managed_by && <small>由初始化批次「{a.managed_by}」维护</small>}
+        {editor && !a.managed_by && a.kind !== "table" && (
           <button className="primary" onClick={() => edit(a)}>
             <Pencil size={15} />
             编辑口径

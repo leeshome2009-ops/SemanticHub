@@ -21,7 +21,17 @@ class RuntimeApi {
   private final Compiler compiler;
   private final ObjectMapper json;
 
-  RuntimeApi(JdbcTemplate db, Compiler compiler, ObjectMapper json) {
+  private final Trade trade;
+  private final DimensionAccess dimensions;
+
+  RuntimeApi(
+      JdbcTemplate db,
+      Compiler compiler,
+      ObjectMapper json,
+      Trade trade,
+      DimensionAccess dimensions) {
+    this.trade = trade;
+    this.dimensions = dimensions;
     this.db = db;
     this.compiler = compiler;
     this.json = json;
@@ -88,21 +98,37 @@ class RuntimeApi {
         actor.id(),
         phase,
         status,
-        RELEASE,
+        trade.catalog.release(),
         q == null ? null : q.metric(),
         details);
     var body = new LinkedHashMap<String, Object>();
     body.put("status", status);
     body.put("trace_id", trace);
-    body.put("release", RELEASE);
+    body.put("release", trade.catalog.release());
+    body.put("release_sha256", trade.fingerprint);
     if (q != null) body.put("semql", q);
     return body;
   }
 
   private Map<String, Object> bind(Caller actor, UUID trace, SemQL q) {
-    var error = rejection(q);
+    var checked = dimensions.check(q, actor);
+    var error = checked.error();
     if (error != null) return outcome(actor, trace, "bind", error, null, null);
     var body = outcome(actor, trace, "bind", "intent_bound", q, encode(q));
+    var m = trade.metric(q.metric());
+    body.put(
+        "context",
+        Map.of(
+            "definition",
+            m.definition(),
+            "reference",
+            m.reference(),
+            "paths",
+            m.dimensions().stream().filter(q::uses).map(DimensionAccess::path).toList(),
+            "members",
+            checked.selected(),
+            "next",
+            "plans"));
     body.put("intent_ref", store(actor, trace, "intent", q));
     return body;
   }
@@ -120,9 +146,13 @@ class RuntimeApi {
   Map<String, Object> metrics(@RequestAttribute Caller caller) {
     return Map.of(
         "release",
-        RELEASE,
+        trade.catalog.release(),
         "metrics",
-        METRICS,
+        trade.catalog.metrics(),
+        "release_sha256",
+        trade.fingerprint,
+        "paths",
+        trade.catalog.dimensions().stream().map(d -> DimensionAccess.path(d.id())).toList(),
         "zone",
         "Asia/Shanghai",
         "from",
@@ -133,6 +163,55 @@ class RuntimeApi {
         caller.channels(),
         "demo",
         true);
+  }
+
+  /** A caller gets a metric-scoped graph with no member dump or physical SQL. */
+  @GetMapping("/ontology")
+  @Transactional
+  public Map<String, Object> ontology(
+      @RequestAttribute Caller caller, @RequestParam String metric) {
+    var m = trade.metric(metric);
+    var root =
+        switch (m.op()) {
+          case REFUNDS -> List.of("退款");
+          case NET_FLOW -> List.of("支付", "退款");
+          default -> List.of("支付");
+        };
+    var rules = new ArrayList<>(List.of("仅计算成功事件", "仅允许获授权渠道", "查询结束时间不含边界"));
+    switch (m.op()) {
+      case BUYERS -> rules.add("按整段时间去重买家，不得相加分组人数");
+      case NET_FLOW -> rules.add("支付与退款分别按发生日聚合后相减，禁止明细互联");
+      case ORDERS -> rules.add("按订单去重");
+      case PER_ORDER -> rules.add("分母为去重订单数，分母为零时返回空");
+      default -> rules.add("对事件金额求和");
+    }
+    var actions = new ArrayList<>(List.of("resolve", "bind"));
+    if (!m.dimensions().isEmpty()) actions.add("dimensions");
+    var trace = UUID.randomUUID();
+    var body = outcome(caller, trace, "ontology", "definition_ready", null, m.id());
+    body.put("metric", m);
+    body.put("entities", root);
+    body.put("relations", m.dimensions().stream().map(DimensionAccess::path).toList());
+    body.put("rules", rules);
+    body.put("actions", actions);
+    return body;
+  }
+
+  @PostMapping("/dimensions")
+  @Transactional(isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+  public Map<String, Object> values(@RequestAttribute Caller caller, @RequestBody SemQL semql) {
+    var trace = UUID.randomUUID();
+    var err = trade.rejection(semql);
+    if (err != null || semql.groupBy().size() != 1 || !semql.filters().isEmpty())
+      return outcome(caller, trace, "dimensions", err == null ? "invalid_semql" : err, null, null);
+    String id = semql.groupBy().getFirst();
+    var vocab = dimensions.values(id, semql, caller);
+    if (vocab.status() != null)
+      return outcome(caller, trace, "dimensions", vocab.status(), null, null);
+    var result = outcome(caller, trace, "dimensions", "members_ready", semql, id);
+    result.put("path", DimensionAccess.path(id));
+    result.put("members", vocab.members());
+    return result;
   }
 
   @PostMapping("/bind")
@@ -155,7 +234,7 @@ class RuntimeApi {
             .replaceFirst("[?？]$", "")
             .replaceFirst("(是多少|有多少|多少)$", "");
     if (!s.startsWith("上周")) {
-      for (var m : METRICS)
+      for (var m : trade.catalog.metrics())
         if (m.aliases().contains(s) || m.aliases().contains(s.replaceFirst("是什么意思$", ""))) {
           var response = outcome(caller, trace, "resolve", "definition_ready", null, m.id());
           response.put("metric", m);
@@ -174,14 +253,38 @@ class RuntimeApi {
       body.put("confirmation_ref", store(caller, trace, "confirm", q));
       return body;
     }
-    boolean grouped = s.matches("^按(销售)?渠道(看|统计)?.+");
-    if (grouped) s = s.replaceFirst("^按(销售)?渠道(看|统计)?", "");
-    for (var m : METRICS)
-      if (m.aliases().contains(s))
-        return bind(
-            caller,
-            trace,
-            new SemQL(m.id(), LAST_WEEK, weekEnd, grouped ? List.of(CHANNEL) : List.of()));
+    var groups = new ArrayList<String>();
+    if (s.matches("^按(销售)?渠道(看|统计)?.+")) {
+      groups.add(CHANNEL);
+      s = s.replaceFirst("^按(销售)?渠道(看|统计)?", "");
+    } else if (s.matches("^按(经营)?大区(看|统计)?.+")) {
+      groups.add(REGION);
+      s = s.replaceFirst("^按(经营)?大区(看|统计)?", "");
+    }
+    String alias = "";
+    Metric selected = null;
+    for (var m : trade.catalog.metrics())
+      for (String label : m.aliases()) {
+        if (s.endsWith(label) && label.length() > alias.length()) {
+          selected = m;
+          alias = label;
+        }
+      }
+    if (selected != null) {
+      var query = new SemQL(selected.id(), LAST_WEEK, weekEnd, groups);
+      var match =
+          dimensions.parse(selected, s.substring(0, s.length() - alias.length()), query, caller);
+      if (match.status() != null) {
+        var result = outcome(caller, trace, "resolve", match.status(), null, "member_resolution");
+        if (!match.candidates().isEmpty()) {
+          result.put("prompt", "请用具体的标准名称重新提问，并保留其他限制条件。");
+          result.put("options", match.candidates());
+        }
+        return result;
+      }
+      return bind(
+          caller, trace, new SemQL(selected.id(), LAST_WEEK, weekEnd, groups, match.filters()));
+    }
     return outcome(caller, trace, "resolve", "unsupported", null, "unbound_expression");
   }
 
@@ -211,19 +314,21 @@ class RuntimeApi {
   public Map<String, Object> plan(@RequestAttribute Caller caller, @RequestBody Intent req) {
     Handle h = read(caller, req.intentRef(), "intent");
     SemQL q = decode(h);
+    var error = dimensions.check(q, caller).error();
+    if (error != null) return outcome(caller, h.trace(), "plan", error, null, null);
     var plan = compiler.compile(q, caller);
     String hash = digest(plan.sql());
     var body = outcome(caller, h.trace(), "plan", "plan_ready", q, hash);
     body.put("sql_template_sha256", hash);
     body.put("plan_ref", store(caller, h.trace(), "plan", q));
-    body.put("metric", metric(q.metric()));
+    body.put("metric", trade.metric(q.metric()));
     body.put("scope", caller.channels());
     body.put("zone", "Asia/Shanghai");
     return body;
   }
 
   @PostMapping("/runs")
-  @Transactional
+  @Transactional(isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
   public Map<String, Object> run(
       @RequestAttribute Caller caller,
       @RequestBody Run req,
@@ -246,10 +351,14 @@ class RuntimeApi {
     }
     Handle h = read(caller, req.planRef(), "plan");
     var q = decode(h);
+    var error = dimensions.check(q, caller).error();
+    if (error != null) return outcome(caller, h.trace(), "run", error, null, null);
     var plan = compiler.compile(q, caller);
     var rows = compiler.execute(plan, q);
+    if (rows.size() > DimensionAccess.LIMIT)
+      return outcome(caller, h.trace(), "run", "cardinality_limit", null, null);
     var body = outcome(caller, h.trace(), "run", "succeeded", q, digest(encode(rows)));
-    body.put("unit", metric(q.metric()).unit());
+    body.put("unit", trade.metric(q.metric()).unit());
     body.put("zone", "Asia/Shanghai");
     body.put("scope", caller.channels());
     body.put("complete_until_exclusive", UNTIL + "T00:00:00+08:00");

@@ -21,6 +21,7 @@ import {
   Network,
   Layers3,
   ScanSearch,
+  WandSparkles,
   ClipboardCheck,
   ShieldCheck,
   History,
@@ -81,6 +82,7 @@ export const sections = [
   {
     group: "数据集成",
     items: [
+      ["init", "全量初始化", WandSparkles],
       ["sources", "数据源管理", Database],
       ["extract", "逆向解析", ScanSearch],
     ],
@@ -124,6 +126,7 @@ export type Asset = {
   version: number;
   updated: string;
   stale?: boolean;
+  managed_by?: string;
   filters?: string;
   metric_type?: string;
   evidence?: string;

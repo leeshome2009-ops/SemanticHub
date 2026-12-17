@@ -67,14 +67,26 @@ def publish(db, a, actor):
 def setup():
     DB.parent.mkdir(exist_ok=True, parents=True)
     with connection() as db:
-        db.execute("PRAGMA user_version=1")
-        for table in ("assets", "edges", "proposals", "roles", "history", "settings"):
+        if db.execute("PRAGMA user_version").fetchone()[0] > 2:
+            raise RuntimeError("目录数据库版本高于当前程序，请检查发布版本")
+        db.execute("PRAGMA user_version=2")
+        for table in (
+            "assets",
+            "edges",
+            "proposals",
+            "roles",
+            "history",
+            "settings",
+            "imports",
+        ):
             db.execute(
                 f"CREATE TABLE IF NOT EXISTS {table}(id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
             )
         db.execute(
             "CREATE TABLE IF NOT EXISTS events(at TEXT, actor TEXT, action TEXT, target TEXT)"
         )
+        db.execute("""CREATE TABLE IF NOT EXISTS dimension_values(
+            asset TEXT, version INTEGER, code TEXT, payload TEXT NOT NULL, PRIMARY KEY(asset,version,code))""")
         existing = get(db, "settings", "mode")
         if existing and existing["demo"] != DEMO:
             raise RuntimeError("演示库与正式库必须隔离，请指定新的 HUB_DATABASE")
@@ -130,6 +142,22 @@ def visibility(db, role):
             break
     edges = [e for e in read(db, "edges") if e["src"] in assets and e["dst"] in assets]
     for k, a in assets.items():
+        for target, version in a.get("targets", {}).items():
+            if (
+                target in assets
+                and assets[target]["version"] == version
+                and not a["stale"]
+            ):
+                edges.append(
+                    {
+                        "id": f"{k}:target:{target}",
+                        "src": k,
+                        "dst": target,
+                        "auto": True,
+                        "label": "分析维度" if a["kind"] == "dimension" else "术语解释",
+                        "note": "初始化批次确认的关联",
+                    }
+                )
         for s in a.get("sources", []):
             edges.append(
                 {

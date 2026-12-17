@@ -28,7 +28,13 @@ import {
 export function Agent() {
   const { focus, all, go, toast, data, dialog } = useHub();
   const target = all[focus]?.kind === "metric" ? all[focus] : undefined;
-  const [q, set] = useState(target ? "如何统计" + target.name + "？" : ""),
+  const [q, set] = useState(
+      target?.code === "retail.paid"
+        ? "上周东区手机端的零售回款"
+        : target
+          ? "如何统计" + target.name + "？"
+          : "",
+    ),
     [answer, respond] = useState<any>(),
     [raw, toggle] = useState(false),
     [busy, start] = useState(false);
@@ -65,9 +71,9 @@ export function Agent() {
                   }
                 />
                 <p>
-                  仅 matched 可直接引用。clarify 需用户确认后传入 code，no_match
-                  应补问。归因接口为 POST /api/agent/attribution，完整字段见
-                  /openapi.json。
+                  matched 仅说明口径命中，执行前仍需校验约束和权限。clarify
+                  需确认指标或维度值，no_match 应补问。归因接口为 POST
+                  /api/agent/attribution，完整字段见 /openapi.json。
                 </p>
               </Dialog>,
             )
@@ -101,6 +107,14 @@ export function Agent() {
           </button>
         </form>
         <div className="tags">
+          {all["retail.paid"] && (
+            <button
+              className="tag"
+              onClick={() => ask("上周东区手机端的零售回款")}
+            >
+              上周东区手机端的零售回款
+            </button>
+          )}
           {data.assets
             .filter((a) => a.kind === "metric" && !a.stale)
             .sort((a) => (a.code === "pay_amount" ? -1 : 1))
@@ -158,7 +172,7 @@ export function Agent() {
                     <small>
                       命中「{obj.match}」 · v{a.version}
                     </small>
-                    {answer.status === "clarify" ? (
+                    {answer.status === "clarify" && answer.matched_count > 1 ? (
                       <button
                         className="primary right"
                         onClick={() => ask(answer.question, a.code)}
@@ -199,6 +213,38 @@ export function Agent() {
                         .join("，")}
                     </dd>
                   </dl>
+                  {obj.dimension_context?.map((d: any) => (
+                    <section key={d.id} className="init-evidence">
+                      <strong>
+                        {d.name} · {d.path.lookup ? "关联维表" : "事实表直取"}
+                      </strong>
+                      <small>
+                        {d.path.fact}.{d.path.column}
+                        {d.path.lookup &&
+                          " → " +
+                            d.path.lookup.table +
+                            "." +
+                            d.path.lookup.label}
+                      </small>
+                      <div className="tags">
+                        {d.members.map((v: any) => (
+                          <span key={v.code}>
+                            {v.matched} → {v.name} · {v.code}
+                          </span>
+                        ))}
+                        {d.ambiguous && <b>需确认范围</b>}
+                      </div>
+                    </section>
+                  ))}
+                  {obj.knowledge?.map((k: any) => (
+                    <section key={k.code} className="init-evidence">
+                      <strong>{k.title}</strong>
+                      <p>{k.summary}</p>
+                      <small>
+                        {k.source} · {k.revision} · {k.section}
+                      </small>
+                    </section>
+                  ))}
                   {!!obj.relations.length && (
                     <div className="tags">
                       {obj.relations.map((e: any) => (

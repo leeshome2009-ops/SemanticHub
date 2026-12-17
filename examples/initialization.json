@@ -1,0 +1,48 @@
+{
+  "name": "零售经营分析",
+  "owner": "交易数据组",
+  "snapshots": [{
+    "source": "零售数据仓库",
+    "engine": "StarRocks",
+    "domain": "交易域",
+    "level": 1,
+    "tables": [
+      {"code":"retail.fact_sales","name":"零售支付事实","description":"每笔成功支付一行，金额为人民币元。","columns":[
+        {"name":"paid_at","type":"DATETIME","comment":"支付成功时间"},
+        {"name":"channel","type":"VARCHAR","comment":"销售渠道"},
+        {"name":"region_code","type":"VARCHAR","comment":"经营大区"},
+        {"name":"store_format","type":"VARCHAR","comment":"门店业态"},
+        {"name":"paid_amount","type":"DECIMAL(18,2)","comment":"实收金额"}
+      ]},
+      {"code":"retail.dim_region","name":"经营大区字典","columns":[
+        {"name":"region_code","type":"VARCHAR","comment":"大区编码"},
+        {"name":"region_name","type":"VARCHAR","comment":"大区名称"}
+      ]}
+    ]
+  }],
+  "metrics":[{
+    "name":"零售实收金额","code":"retail.paid","owner":"交易数据组","domain":"交易域","level":1,
+    "description":"按支付成功时间汇总门店与线上实付金额，不冲减后续退款。",
+    "aliases":["零售实收","门店收款额"],"formula":"SUM(paid_amount)","unit":"元","grain":"日",
+    "sources":["retail.fact_sales"],"time_field":"paid_at","dimensions":["销售渠道","经营大区"],
+    "dimension_columns":{"销售渠道":"channel","经营大区":"region_code"}
+  }],
+  "dimensions":[
+    {"name":"销售渠道","code":"retail.channel","fact":"retail.fact_sales","column":"channel",
+     "aliases":["渠道"],"targets":["retail.paid"],"members":[
+       {"code":"APP","name":"移动端","aliases":["手机端","客户端"],"roles":["viewer","agent","editor"]},
+       {"code":"WEB","name":"网页端","aliases":["官网"],"roles":["viewer","agent","editor"]},
+       {"code":"STORE","name":"线下门店","aliases":["实体店"],"roles":["editor","agent"]}
+    ]},
+    {"name":"经营大区","code":"retail.region","fact":"retail.fact_sales","column":"region_code",
+     "lookup":{"table":"retail.dim_region","key":"region_code","label":"region_name"},
+     "targets":["retail.paid"],"members":[
+       {"code":"EAST","name":"华东","aliases":["东区","沿海区"],"roles":["viewer","agent","editor"]},
+       {"code":"SOUTH","name":"华南","aliases":["南区","沿海区"],"roles":["viewer","agent","editor"]}
+    ]}
+  ],
+  "knowledge":[
+    {"code":"retail.paid_policy","name":"零售收款确认规则","source":"零售业务口径手册","revision":"2025.03","section":"第 2.1 节","aliases":["零售回款"],
+     "content":"统计已成功支付的零售交易，采用支付成功日。取消订单不计入，后续退款记在退款发生日，不能从实收额中直接扣除。","targets":["retail.paid"]}
+  ]
+}

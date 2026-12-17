@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlglot.errors import SqlglotError
 
+from . import bootstrap, initialization
 from .analysis import attribute, context
 from .binding import fields
 from .extract import parse
@@ -93,8 +94,15 @@ async def guard(req: Request, call_next):
         or req.headers.get("content-type", "").split(";")[0] != "application/json"
     ):
         return JSONResponse({"detail": "请使用同源 JSON 请求"}, 403)
-    if int(req.headers.get("content-length", "0")) > 8_000_000:
+    length = req.headers.get("content-length", "0")
+    if len(length) > 18 or not length.isascii() or not length.isdecimal():
+        return JSONResponse({"detail": "请求长度无效"}, 400)
+    if int(length) > 8_000_000:
         return JSONResponse({"detail": "单次请求请控制在 8MB 以内"}, 413)
+    if req.method in {"POST", "PUT", "PATCH"} and (
+        "content-length" not in req.headers or "transfer-encoding" in req.headers
+    ):
+        return JSONResponse({"detail": "请提供请求体长度"}, 411)
     r = await call_next(req)
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["Content-Security-Policy"] = (
@@ -208,6 +216,126 @@ async def scope(req: Request):
 S = Depends(scope, scope="function")
 
 
+@app.get("/api/bootstrap/config")
+def bootstrap_config(s: Scope = S):
+    check(s.admin)
+    return initialization.settings(DEMO)
+
+
+@app.get("/api/bootstrap/example")
+def bootstrap_example(s: Scope = S):
+    check(s.admin)
+    return json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "examples/initialization.json"
+        ).read_text(encoding="utf-8")
+    )
+
+
+@app.post("/api/bootstrap/discover")
+def bootstrap_discover(b: bootstrap.Bundle, s: Scope = S):
+    check(s.admin)
+    return initialization.suggestions(b)
+
+
+@app.post("/api/bootstrap/enrich")
+def bootstrap_enrich(b: initialization.Enrichment, s: Scope = S):
+    check(s.admin)
+    return initialization.suggestions(b.bundle, b.advice)
+
+
+@app.post("/api/bootstrap/infer")
+async def bootstrap_infer(req: Request, b: initialization.Inference):
+    # No SQLite transaction or application catalog lock across external I/O.
+    actor, role = principal(req)
+    check(role == "admin" and not DEMO, "仅私有模式的管理员可使用模型服务")
+    check(
+        req.url.scheme == "https"
+        or (req.client and req.client.host in ("127.0.0.1", "::1")),
+        "请使用 HTTPS",
+    )
+    started = time.perf_counter()
+    status = 200
+    try:
+        return await initialization.infer(b)
+    except HTTPException as error:
+        status = error.status_code
+        raise
+    finally:
+        provider = b.provider if b.provider in initialization.providers() else "blocked"
+        elapsed = int((time.perf_counter() - started) * 1000)
+        async with req.app.state.write_lock:
+            with connection() as db:
+                log(
+                    db,
+                    actor,
+                    "初始化辅助",
+                    f"{provider} · {len(b.payload)} 个字段 · HTTP {status} · {elapsed}ms",
+                )
+
+
+@app.get("/api/bootstrap/health")
+def bootstrap_health(s: Scope = S):
+    check(s.admin)
+    assets = list(s.assets.values())
+    return {
+        "pending": s.db.execute(
+            "SELECT COUNT(*) FROM imports WHERE json_extract(payload,'$.status')='pending'"
+        ).fetchone()[0],
+        "stale_assets": sum(bool(x.get("stale")) for x in assets),
+        "inactive_knowledge": sum(
+            bool(x.get("reference")) and not bootstrap.effective(x) for x in assets
+        ),
+        "unbound_dimensions": sum(
+            bool(x.get("path")) and not x.get("targets") for x in assets
+        ),
+        "invalidated_links": sum(
+            s.assets.get(k, {}).get("version") != v
+            or s.assets.get(k, {}).get("stale", False)
+            for x in assets
+            for k, v in x.get("targets", {}).items()
+        ),
+    }
+
+
+@app.post("/api/bootstrap/preview")
+def bootstrap_preview(b: bootstrap.Bundle, s: Scope = S):
+    check(s.admin)
+    return bootstrap.plan(b, s)[0]
+
+
+@app.post("/api/bootstrap/submit")
+def bootstrap_submit(b: bootstrap.Submission, s: Scope = S):
+    check(s.admin)
+    return bootstrap.submit(b, s)
+
+
+@app.get("/api/bootstrap/batches")
+def batches(s: Scope = S):
+    check(s.admin)
+    return [
+        dict(row)
+        for row in s.db.execute("""SELECT id,json_extract(payload,'$.name') AS name,
+           json_extract(payload,'$.author') AS author,json_extract(payload,'$.status') AS status,
+           json_extract(payload,'$.changed') AS changed,json_extract(payload,'$.created') AS created
+           FROM imports ORDER BY rowid DESC LIMIT 100""")
+    ]
+
+
+@app.get("/api/bootstrap/batches/{key}")
+def batch_detail(key: str, s: Scope = S):
+    check(s.admin)
+    row = get(s.db, "imports", key)
+    check(row, "批次不存在", 404)
+    return row
+
+
+@app.post("/api/bootstrap/batches/{key}")
+def batch_decision(key: str, b: bootstrap.Decision, s: Scope = S):
+    check(s.admin)
+    return bootstrap.decide(key, b, s, DEMO)
+
+
 @app.get("/api/state")
 def state(s: Scope = S):
     check(s.id != "agent", "服务身份请使用 Agent API")
@@ -302,6 +430,7 @@ def extract(b: Extract, s: Scope = S):
 def validate(s, a):
     check(s.allows(a))
     prior = s.assets.get(a["code"])
+    check(not (prior and prior.get("managed_by")), "请使用原初始化批次更新该资产", 409)
     if a["version"]:
         check(
             prior and prior["version"] == a["version"] and prior["kind"] == a["kind"],
@@ -474,6 +603,10 @@ def add_edge(b: Edge, s: Scope = S):
     check(s.admin)
     require(b.src in s.assets and b.dst in s.assets, "节点不可用")
     left, right = s.assets[b.src], s.assets[b.dst]
+    require(
+        not (left.get("managed_by") and b.label in ("术语解释", "分析维度")),
+        "请使用初始化批次维护受管关联",
+    )
     pairs = {
         "分析维度": ("dimension", "metric"),
         "报表引用": ("metric", "report"),
@@ -531,7 +664,7 @@ def permissions(key: str, b: Role, s: Scope = S):
 
 @app.post("/api/agent/context")
 def lookup(b: Query, s: Scope = S):
-    result = context(b, s.assets, s.edges)
+    result = bootstrap.augment(context(b, s.assets, s.edges), s)
     s.record(
         "Agent 检索",
         result["status"]
