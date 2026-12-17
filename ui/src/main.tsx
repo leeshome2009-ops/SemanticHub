@@ -39,6 +39,7 @@ import {
   Reverse,
 } from "./govern";
 import { Initialize } from "./initialize";
+import { Releases } from "./releases";
 import { Agent, Analysis } from "./intelligence";
 import "./styles.css";
 function readHash() {
@@ -227,7 +228,7 @@ function App() {
   const admin = data.role.id === "admin",
     editor = admin || data.role.id === "editor";
   const can = (k: string) =>
-    ["roles", "audit", "init"].includes(k)
+    ["roles", "audit", "init", "releases"].includes(k)
       ? admin
       : ["review", "extract"].includes(k)
         ? editor
@@ -429,6 +430,8 @@ function App() {
           <main key={page + route.k}>
             {page === "init" ? (
               <Initialize />
+            ) : page === "releases" ? (
+              <Releases />
             ) : page === "graph" ? (
               <Graph />
             ) : page === "agent" ? (

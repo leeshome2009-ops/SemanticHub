@@ -67,9 +67,9 @@ def publish(db, a, actor):
 def setup():
     DB.parent.mkdir(exist_ok=True, parents=True)
     with connection() as db:
-        if db.execute("PRAGMA user_version").fetchone()[0] > 2:
+        if db.execute("PRAGMA user_version").fetchone()[0] > 3:
             raise RuntimeError("目录数据库版本高于当前程序，请检查发布版本")
-        db.execute("PRAGMA user_version=2")
+        db.execute("PRAGMA user_version=3")
         for table in (
             "assets",
             "edges",
@@ -78,6 +78,9 @@ def setup():
             "history",
             "settings",
             "imports",
+            "releases",
+            "release_heads",
+            "execution_events",
         ):
             db.execute(
                 f"CREATE TABLE IF NOT EXISTS {table}(id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
@@ -87,6 +90,10 @@ def setup():
         )
         db.execute("""CREATE TABLE IF NOT EXISTS dimension_values(
             asset TEXT, version INTEGER, code TEXT, payload TEXT NOT NULL, PRIMARY KEY(asset,version,code))""")
+        db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS release_pending
+            ON releases(json_extract(payload,'$.spec.metric')) WHERE json_extract(payload,'$.status')='pending'""")
+        db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS release_active
+            ON releases(json_extract(payload,'$.spec.metric')) WHERE json_extract(payload,'$.status')='active'""")
         existing = get(db, "settings", "mode")
         if existing and existing["demo"] != DEMO:
             raise RuntimeError("演示库与正式库必须隔离，请指定新的 HUB_DATABASE")

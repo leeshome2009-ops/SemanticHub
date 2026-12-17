@@ -4,6 +4,10 @@
 
 [系统设计第 11 节](../docs/design/system-design.md#11-java-试点的实际调用契约) 描述当前协议。[架构设计](../docs/design/architecture.md) 第 03、09 节说明语言选择与编译规则。
 
+## 管理端动态发布
+
+从仓库根目录执行 `bash run_query_demo.sh` 启动双服务演示，或按[企业接入与查询协议](../docs/execution.md)部署内部签名入口。私有模式禁用 /v2 演示令牌，使用独立的 JDBC 来源清单。对账、审批和查询接口由管理端统一暴露。下文 /v2 示例仍使用独立的合成交易目录。
+
 ## 版本化业务语义
 
 [trade.json](src/main/resources/trade.json) 是合成发布 trade-r18 的定义文件。设置 HUB_V2_CATALOG 可在启动时读取本地审阅文件。增加可执行算子和维度关系仍需服务端实现。发布时校验别名、指标版本、算子单位、引用依据及维度白名单。操作摘要包含版本和定义指纹。新增接口及样例见[增补设计](../docs/design/initialization.md)。
@@ -20,7 +24,7 @@
 mvn clean package
 ```
 
-构建会运行 14 组集成测试。若已经安装仓库根目录的 Python 依赖，可从仓库根目录执行下列对账。脚本在临时端口启动 Java，使用一次性令牌通过 HTTP 请求数据，将结果与 SQLite 参考 SQL 比对，打印一份响应与调用轨迹，最后关闭服务。
+构建会运行 17 项测试。若已经安装仓库根目录的 Python 依赖，可从仓库根目录执行下列对账。脚本在临时端口启动 Java，使用一次性令牌通过 HTTP 请求数据，将结果与 SQLite 参考 SQL 比对，打印一份响应与调用轨迹，最后关闭服务。
 
 ```bash
 .venv/bin/python -m tools.verify_runtime

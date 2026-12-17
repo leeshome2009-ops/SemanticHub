@@ -16,3 +16,10 @@ INSERT INTO dim_store VALUES
  ('S1','示例一店','NORTH','华北','2024-01-01','2025-03-03'),
  ('S1','示例一店','EAST','华东','2025-03-03','2099-01-01'),
  ('S2','示例二店','SOUTH','华南','2024-01-01','2099-01-01');
+
+-- Only the explicitly enabled demo bridge can use this synthetic source.
+INSERT INTO retail.fact_sales VALUES
+ ('2025-03-03 00:00:00',100,'APP','EAST'),
+ ('2025-03-04 10:00:00',60,'WEB','SOUTH'),
+ ('2025-03-05 11:00:00',20,'STORE','EAST'),
+ ('2025-03-10 00:00:00',40,'APP','EAST');

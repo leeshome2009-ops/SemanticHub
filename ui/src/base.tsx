@@ -8,6 +8,7 @@ import {
 import { createPortal } from "react-dom";
 import {
   ChartNoAxesColumn,
+  Rocket,
   Table2,
   Boxes,
   BookOpen,
@@ -98,6 +99,7 @@ export const sections = [
     group: "平台治理",
     items: [
       ["review", "审核中心", ClipboardCheck],
+      ["releases", "发布中心", Rocket],
       ["roles", "权限管理", ShieldCheck],
       ["audit", "操作日志", History],
     ],

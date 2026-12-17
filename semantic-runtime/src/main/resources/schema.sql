@@ -30,3 +30,9 @@ CREATE TABLE audit_log (
  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX by_actor_trace ON audit_log(actor, trace);
+
+CREATE SCHEMA retail;
+CREATE TABLE retail.fact_sales(
+  paid_at TIMESTAMP NOT NULL, paid_amount DECIMAL(19,2) NOT NULL,
+  channel VARCHAR NOT NULL, region_code VARCHAR NOT NULL
+);

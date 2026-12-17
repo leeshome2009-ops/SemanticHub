@@ -453,7 +453,28 @@ def augment(result, s):
                     (a["code"], a["version"]),
                 ):
                     m = json.loads(record[0])
-                    if not s.admin and s.id not in m["roles"]:
+                    if any(
+                        role != "admin" and role not in m["roles"]
+                        for _, role in s.callers
+                    ):
+                        continue
+                    if not s.demo and any(
+                        (
+                            rules := s.users[name]
+                            .get("queries", {})
+                            .get(item["metric"]["code"])
+                        )
+                        is not None
+                        and (
+                            not isinstance(rules, dict)
+                            or a["code"] in rules
+                            and (
+                                not isinstance(rules[a["code"]], list)
+                                or m["code"] not in rules[a["code"]]
+                            )
+                        )
+                        for name, _ in s.callers
+                    ):
                         continue
                     matches = [
                         t

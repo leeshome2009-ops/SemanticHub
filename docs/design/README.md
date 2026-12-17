@@ -1,5 +1,7 @@
 # SemanticHub 公司级语义资产管理平台设计
 
+> 本轮增补 · [FRM 表单解析与验收](../frm.md) · [发布中心与 Java 受控查询架构](../execution.md)。下文独立的 /v2 演示协议与动态发布接口分别部署。
+
 > **最新实现补充**　[全量初始化、业务本体与 DFX](initialization.md) · [企业内部数据接入指南](../enterprise-integration.md) · [10 页 PDF](editions/SemanticHub-Enterprise-Integration.pdf)。下方原评审稿及 Word、PDF 版保留早期基线，当前接口与测试以增补说明和源码为准。
 
 两份文档面向同一套 V2 方案。PDF 适合评审，Word 便于批注，Markdown 便于跟踪修订。参考材料包括项目方提供的腾讯 DataBuddy 方案整理稿、仓库 v1.1 实现与[隔离评审](../production-readiness.md)。没有核验微信文章原文，其中提及的准确率不代表本项目表现。

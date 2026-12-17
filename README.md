@@ -4,6 +4,12 @@
 
 前端使用 React、TypeScript 和 Vite。FastAPI 提供同源静态站点和 JSON API。SQLite 保存资产版本、审核单、授权、关系和操作日志。图谱使用有向边记录依赖、引用、分析维度、计算因子和业务影响。当前以一至二度查询为主，单独部署图数据库并非启动条件。
 
+## 本次更新
+
+- [FineReport FRM 解析](docs/frm.md)支持隐藏与嵌套页签、报表块、图表引用、参数合并和字段血缘。打开「逆向解析 → FineReport → FRM 示例」即可试用[合成表单](examples/finereport.frm)。
+- [发布中心和受控查询](docs/execution.md)支持权威基准值对账、独立复核、版本切换、授权范围内的查询、停用与回退。若要同时运行管理端和 Java，在完整源码根目录执行 `bash run_query_demo.sh`。首次运行需要 JDK 21、Maven 3.9、curl 和下方所列开发依赖。
+- 已在临时 PostgreSQL 16 实例用合成数据演练只读采集和 Java 查询。真实企业来源、帆软各版本、SSO、高可用与规模化负载仍需内网验证。
+
 ## 全量初始化与企业接入
 
 - [企业内部数据接入指南](docs/enterprise-integration.md) · [10 页 PDF](docs/design/editions/SemanticHub-Enterprise-Integration.pdf) 面向 DBA、BI、业务负责人、Agent 开发和运维。含接入登记表、只读采集、模型网关、双人审批、对账和回退。
@@ -13,7 +19,7 @@
 
 ## V2 设计与 Java 试点
 
-[系统与架构设计文档](docs/design/README.md) 提供 Markdown、Word 和 PDF 版本。[Java 21 语义运行时](semantic-runtime/README.md) 独立验证了受限中文问句、口径澄清、SemQL 绑定、参数化编译、执行和回查。当前随附六项可校验的指标定义与合成数据，支持事实维度及历史维表路径，尚未对接 V1 的动态发布或企业数仓。以下原有命令启动 V1 Python 平台。
+[系统与架构设计文档](docs/design/README.md) 提供 Markdown、Word 和 PDF 版本。[Java 21 语义运行时](semantic-runtime/README.md) 独立验证了受限中文问句、口径澄清、SemQL 绑定、参数化编译、执行和回查。当前随附六项可校验的指标定义与合成数据，支持事实维度及历史维表路径，另有独立的动态发布入口用于对账通过的单表指标。以下命令单独启动管理端。
 
 ## 启动演示
 
@@ -58,7 +64,7 @@ HUB_CONNECTION='{"database":"runtime/example.db"}' .venv/bin/python collector.py
   --table orders --output runtime/orders.json
 ```
 
-管理员在数据源管理页导入快照，或从内部调度任务以管理员授权调用 POST /api/snapshots。只用已审阅的表注释、字段注释和表名。快照按编码幂等更新，同名不同来源会被拒绝。多集群重名需要统一约定编码前缀。快照中缺席的表会保留，删除和下线需要单独治理。源码包含上述驱动适配逻辑，实际运行已验证 SQLite，其他驱动需按真实集群版本、网络、TLS 和身份认证联调。
+管理员在数据源管理页导入快照，或从内部调度任务以管理员授权调用 POST /api/snapshots。只用已审阅的表注释、字段注释和表名。快照按编码幂等更新，同名不同来源会被拒绝。多集群重名需要统一约定编码前缀。快照中缺席的表会保留，删除和下线需要单独治理。源码包含上述驱动适配逻辑，已用合成数据验证 SQLite、PostgreSQL，其他驱动需按真实集群版本、网络、TLS 和身份认证联调。
 
 ## 指标、术语与版本
 
@@ -72,7 +78,7 @@ HUB_CONNECTION='{"database":"runtime/example.db"}' .venv/bin/python collector.py
 
 | 入口及 API format | 输入和样例 | 审核通过后 |
 |---|---|---|
-| FineReport | [明文 CPT 示例](examples/finereport.cpt)，也可使用 FRM、XML、数据集 SQL。按 TableData 读取 Query 和字段说明。旧值“帆软”仍可用 | 同一张报表可包含多个数据集，保留数据集名和报表引用 |
+| FineReport | [明文 CPT 示例](examples/finereport.cpt)、[FRM 示例](examples/finereport.frm)、XML 或数据集 SQL。FRM 按报表块和图表的实际绑定生成证据。旧值“帆软”仍可用 | 同一张报表可包含多个数据集，保留数据集名和报表引用 |
 | FineBI | [数据集 JSON](examples/finebi.json)，提供 sourceTable 和 fields 或 measures。支持单列聚合、去重计数、常用 SUM_AGG 等表达式 | 登记 BI 数据集并建立数据集引用 |
 | SmartBI | [报表 JSON](examples/smartbi.json)，含数据集 SQL 和 fields 说明 | 登记报表并建立报表引用 |
 | SmartBI业务主题 | [主题 JSON](examples/smartbi-topic.json)，提供 businessTopics、dimensions 和 measures。普通 SmartBI 入口也可识别带 businessTopics 的结构 | 登记独立业务主题，多个度量共用主题节点。Agent 可以按主题检索成员指标 |
@@ -84,7 +90,7 @@ HUB_CONNECTION='{"database":"runtime/example.db"}' .venv/bin/python collector.py
 - 支持在维度上声明 name 与 column 映射。审核时可调整维度列，物理列需要能在绑定来源中唯一匹配。通过后 Agent 的 dimension_fields 优先返回已审核的映射。未配置时才尝试列名或注释的唯一匹配。
 - 在 FineBI 和业务主题 JSON 中，可用 filters、timeField 和 grain 补充口径。度量可用 expression 表达，也可填 column 与 aggregation。支持 SUM、AVG、MIN、MAX、COUNT 和 COUNT_DISTINCT。简单单表明细 SQL 可以提供来源和行过滤条件。已有聚合的查询以外层 SELECT 为依据。额外的筛选表达式和复杂关联应写入已核对的查询。
 - 候选名称、同义词和单位来自字段元数据、SQL 别名词典及表注释。勾选来源登记后，审核通过时会按来源系统、名称、业务域和安全等级查找或新建资产，再写入图谱引用关系。人工复核时要处理同名不同口径，尤其需要区分同义词和独立指标。
-- 可选择 mysql、hive、starrocks、clickhouse、postgres 方言。每次最多 50 万字符和 5000 条记录，每条查询不超过 5 万字符。页面与接口最多返回 100 个候选，超出时提示拆分。批次统计按 SQL 语句或显式度量计数。上传前移除凭据、个人信息和敏感标识符。普通报表与服务的候选保留 SQL 中的常量，提交后会存储最多 4000 字符的标准化 SQL 作为证据。
+- 可选择 mysql、hive、starrocks、clickhouse、postgres 方言。每次最多 50 万字符和 5000 条记录，每条查询不超过 5 万字符。页面与接口最多返回 100 个候选，超出时提示拆分。批次统计按 SQL 语句或显式度量计数。上传前移除凭据、个人信息和敏感标识符。FRM 采用定位摘要。其他普通报表与服务的候选保留 SQL 中的常量，提交后会存储最多 4000 字符的标准化 SQL 作为证据。
 
 ### 历史日志的处理方式
 
@@ -128,9 +134,9 @@ HUB_USERS 是以唯一人员或服务名为键的 JSON 对象。每个 sha256 �
 }
 ```
 
-管理员先导入来源表，再到权限管理授权。私有模式下非管理员默认无业务域。editor 可以编辑、解析和提交，viewer 可以浏览和调试，agent 只能调用上下文和归因 API。admin 负责发布、元数据导入、关系管理、授权和审计。私有模式要求审核人与申请人为不同账号。
+管理员先导入来源表，再到权限管理授权。私有模式下非管理员默认无业务域。editor 可以编辑、解析和提交，viewer 可以浏览和调试，agent 可调用上下文和归因 API，获得单独授权并附带最终用户身份后还可使用已发布的查询。admin 负责发布、元数据导入、关系管理、授权和审计。私有模式要求审核人与申请人为不同账号。
 
-读取按业务域和安全等级求交集，依赖来源缺少访问权时，派生指标一并隐藏。当前支持资产级权限及初始化成员角色授权。已授权表的引用字段和相关注释可能随上下文返回。敏感字段须在采集端处理。服务身份不自动继承问数用户的权限。上线前应对接公司身份系统并做最终用户与服务权限求交，数据查询侧单独落实行列授权、脱敏、租户隔离、查询预算和审计。
+读取按业务域和安全等级求交集，依赖来源缺少访问权时，派生指标一并隐藏。当前支持资产级权限及初始化成员角色授权。已授权表的引用字段和相关注释可能随上下文返回。敏感字段须在采集端处理。服务身份不自动继承问数用户的权限。动态查询按服务与最终用户授权求交。上线前应对接公司身份系统，数据查询侧单独落实行列授权、脱敏、租户隔离、查询预算和审计。
 
 ## Agent 接入与评测
 

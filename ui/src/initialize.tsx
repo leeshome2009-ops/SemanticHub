@@ -1165,6 +1165,15 @@ export function Initialize() {
                   <button onClick={() => go("catalog")}>查看目录</button>
                   {batch.bundle.metrics.length > 0 && (
                     <button
+                      onClick={() =>
+                        go("releases", batch.bundle.metrics[0].code)
+                      }
+                    >
+                      进入发布中心
+                    </button>
+                  )}
+                  {batch.bundle.metrics.length > 0 && (
+                    <button
                       className="primary"
                       onClick={() => go("agent", batch.bundle.metrics[0].code)}
                     >

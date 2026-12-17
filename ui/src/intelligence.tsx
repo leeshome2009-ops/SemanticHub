@@ -1,3 +1,4 @@
+import { QueryDialog } from "./releases";
 import { useState } from "react";
 import {
   Send,
@@ -253,6 +254,30 @@ export function Agent() {
                         </span>
                       ))}
                     </div>
+                  )}
+                  {obj.execution && answer.status === "matched" && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        dialog(
+                          <QueryDialog
+                            metric={a.code}
+                            release={obj.execution.release}
+                            hints={Object.fromEntries(
+                              (obj.dimension_context || [])
+                                .filter(
+                                  (d: any) =>
+                                    !d.ambiguous && d.members.length === 1,
+                                )
+                                .map((d: any) => [d.id, d.members[0].code]),
+                            )}
+                          />,
+                        )
+                      }
+                    >
+                      确认查询范围
+                      <ArrowRight size={15} />
+                    </button>
                   )}
                   {eligible(a) && answer.status === "matched" && (
                     <button

@@ -1,0 +1,15 @@
+[
+  {
+    "connection": "RETAIL",
+    "origin": "零售数据仓库",
+    "engine": "PostgreSQL",
+    "table": "retail.fact_sales",
+    "revision": "retail-20250310-v1",
+    "time_column": "paid_at",
+    "measures": {"paid_amount": ["SUM", "COUNT"]},
+    "dimensions": ["channel", "region_code"],
+    "predicates": {"channel": ["APP", "WEB", "STORE"]},
+    "from": "2025-03-01",
+    "until": "2025-03-11"
+  }
+]

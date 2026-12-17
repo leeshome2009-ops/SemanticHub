@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlglot.errors import SqlglotError
 
-from . import bootstrap, initialization
+from . import bootstrap, initialization, releases
 from .analysis import attribute, context
 from .binding import fields
 from .extract import parse
@@ -183,6 +183,21 @@ class Scope:
         self.name, self.id = principal(req)
         self.role = get(db, "roles", self.id)
         check(self.role)
+        self.demo = DEMO
+        self.users = USERS
+        self.callers = [(self.name, self.id)]
+        if self.id == "agent" and not DEMO and "X-Hub-Subject" in req.headers:
+            name, role = from_token(req.headers["X-Hub-Subject"])
+            check(role in ("viewer", "editor"), "需要业务用户身份")
+            self.callers.append((name, role))
+            subject = get(db, "roles", role)
+            left, right = set(self.role["domains"]), set(subject["domains"])
+            domains = right if "*" in left else left if "*" in right else left & right
+            self.role = {
+                **self.role,
+                "level": min(self.role["level"], subject["level"]),
+                "domains": sorted(domains),
+            }
         self.admin = self.id == "admin"
         self.editor = self.id in ("admin", "editor")
         self.assets, self.edges = visibility(db, self.role)
@@ -214,6 +229,8 @@ async def scope(req: Request):
 
 
 S = Depends(scope, scope="function")
+
+releases.install(app, Scope)
 
 
 @app.get("/api/bootstrap/config")
@@ -664,7 +681,7 @@ def permissions(key: str, b: Role, s: Scope = S):
 
 @app.post("/api/agent/context")
 def lookup(b: Query, s: Scope = S):
-    result = bootstrap.augment(context(b, s.assets, s.edges), s)
+    result = releases.attach(s, bootstrap.augment(context(b, s.assets, s.edges), s))
     s.record(
         "Agent 检索",
         result["status"]

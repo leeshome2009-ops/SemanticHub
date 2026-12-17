@@ -1,5 +1,7 @@
 # 从全量初始化到受控问数
 
+> 本轮增补 · [FRM 表单解析与验收](../frm.md) · [发布中心与 Java 受控查询架构](../execution.md)。下文独立的 /v2 演示协议与动态发布接口分别部署。
+
 这是[系统设计](system-design.md)和[架构设计](architecture.md)的增补，记录当前代码、可复现实验和生产缺口。原 Word、PDF 评审稿保留原始基线。实际接入步骤见[企业内部数据接入指南](../enterprise-integration.md)。
 
 ## 1　按业务对象定义语义

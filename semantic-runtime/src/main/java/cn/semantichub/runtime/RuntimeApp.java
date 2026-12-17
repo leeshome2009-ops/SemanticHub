@@ -36,10 +36,15 @@ class DemoIdentity extends OncePerRequestFilter {
       @Value("${hub.v2.demo:false}") boolean enabled,
       @Value("${hub.v2.token:}") String full,
       @Value("${hub.v2.app.token:}") String app,
+      @Value("${hub.bridge.key:}") String bridgeKey,
       ObjectMapper json) {
-    if (!enabled || !usable(full) || (!app.isEmpty() && (!usable(app) || full.equals(app)))) {
-      throw new IllegalStateException(
-          "Local demo only. Set HUB_V2_DEMO=true and a unique HUB_V2_TOKEN (32+ characters).");
+    if (enabled
+        ? (!usable(full)
+            || (!app.isEmpty() && (!usable(app) || full.equals(app)))
+            || full.equals(bridgeKey)
+            || (!app.isEmpty() && app.equals(bridgeKey)))
+        : (bridgeKey.isBlank() || !full.isEmpty() || !app.isEmpty())) {
+      throw new IllegalStateException("Check isolation of demo and private bridge credentials.");
     }
     this.full = full;
     this.app = app;
@@ -63,6 +68,15 @@ class DemoIdentity extends OncePerRequestFilter {
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws IOException, ServletException {
     response.setHeader("Cache-Control", "no-store");
+    if (ReleaseExecutor.ROUTE.equals(request.getRequestURI())
+        && "POST".equals(request.getMethod())) {
+      chain.doFilter(request, response);
+      return;
+    }
+    if (full.isBlank()) {
+      response.setStatus(404);
+      return;
+    }
     var auth = request.getHeader("Authorization");
     Caller actor;
     if (matches(auth, full)) actor = new Caller("trade-demo", List.of("App", "Web"));
