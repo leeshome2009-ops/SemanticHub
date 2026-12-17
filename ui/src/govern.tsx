@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import fineForm from "../../examples/finereport.frm?raw";
+import { FormEvidence, type FormReport } from "./FormEvidence";
 import fineReport from "../../examples/finereport.cpt?raw";
 import fineBI from "../../examples/finebi.json?raw";
 import smartReport from "../../examples/smartbi.json?raw";
@@ -318,7 +320,7 @@ export function Editor({ seed = {} }: { seed?: Partial<Asset> }) {
             <input name={"map." + key} defaultValue={col} />
           </Field>
         ))}
-        {seed.evidence && !seed.provenance?.template_id && (
+        {seed.evidence && !seed.origin?.startsWith("SQL日志 · ") && (
           <label className="wide check">
             <input
               type="checkbox"
@@ -723,7 +725,7 @@ const formats = [
     icon: FileChartColumn,
     example: fineReport,
     label: "渠道交易日报",
-    hint: "上传明文 CPT、FRM 或 XML，读取数据集查询和列标题。也可直接粘贴数据集 SQL。",
+    hint: "上传明文 CPT、FRM 或 XML，FRM 可提取隐藏页签、图表与报表块的字段绑定。",
   },
   {
     value: "FineBI",
@@ -820,6 +822,7 @@ function LocalFile({
 }
 
 type ParseResult = {
+  form?: FormReport;
   candidates: Asset[];
   skipped: number;
   reasons: Record<string, number>;
@@ -957,6 +960,18 @@ export function Reverse() {
             >
               填入示例
             </button>
+            {i === 0 && (
+              <button
+                className="textlink"
+                disabled={loading}
+                onClick={() => {
+                  update(fineForm);
+                  title("渠道支付分析.frm");
+                }}
+              >
+                FRM 示例
+              </button>
+            )}
             <LocalFile
               disabled={loading}
               history={isLog}
@@ -1026,6 +1041,7 @@ export function Reverse() {
                   </div>
                 ))}
               </div>
+              {res.form && <FormEvidence form={res.form} />}
               {res.skipped > 0 && (
                 <details className="skip-details">
                   <summary>查看跳过原因</summary>

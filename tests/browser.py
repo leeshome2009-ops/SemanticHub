@@ -100,6 +100,7 @@ with sync_playwright() as pw:
         click("逆向解析")
         for tab, file, expected in [
             ("FineReport", "finereport.cpt", "渠道支付金额"),
+            ("FineReport", "finereport.frm", "支付总金额"),
             ("FineBI", "finebi.json", "成功支付金额"),
             ("业务主题", "smartbi-topic.json", "主题支付金额"),
             ("SQL 日志", "sql-history.csv", "出现 2 次"),
@@ -110,6 +111,10 @@ with sync_playwright() as pw:
             p.locator(".candidate").filter(has_text=expected).first.wait_for()
             shot("import-" + file.split(".")[0])
             p.locator(".candidate button.textlink").first.click()
+            if file.endswith(".frm"):
+                assert p.locator("[name=register_usage]").is_checked()
+                p.locator("[name=unit]").fill("元")
+                p.locator("[name=time_field]").fill("pay_time")
             if tab == "SQL 日志":
                 assert p.locator("[name=register_usage]").count() == 0
                 assert p.locator("[name=filters]").input_value() == "region = ?"
@@ -117,7 +122,7 @@ with sync_playwright() as pw:
                 p.locator("[name=unit]").fill("元")
             if tab == "业务主题":
                 assert p.locator('[name="map.销售渠道"]').input_value() == "channel"
-            new_code = "check_" + file.split(".")[0].replace("-", "_") + "_" + code
+            new_code = "check_" + file.replace(".", "_").replace("-", "_") + "_" + code
             p.locator("[name=code]").fill(new_code)
             click("提交审核")
             p.locator("tbody tr").filter(has_text=new_code).click()

@@ -204,6 +204,13 @@ def mask(tree):
 
 
 def parse(req: Extract, assets):
+    text = req.content.lstrip("\ufeff").strip()
+    if req.format in {"FineReport", "帆软"} and text.startswith("<"):
+        from .frm import inspect_xml
+
+        form = inspect_xml(text, req, assets)
+        if form is not None:
+            return form
     log = req.format == "SQL日志"
     found = []
     groups = {}

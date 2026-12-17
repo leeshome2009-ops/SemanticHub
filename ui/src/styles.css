@@ -2099,3 +2099,9 @@ details[open] summary {
     font-size: 11px;
   }
 }
+
+.frm-evidence {padding: 14px; background: #f6f9fd; border: 1px solid #e1e9f2; border-radius: 10px; overflow-wrap: anywhere; gap: 9px;}
+.frm-evidence summary {font-weight: 500; cursor: pointer; font-size: 13px;}
+.frm-evidence details > div {max-height: 255px; overflow: auto;}
+.frm-evidence p {margin: 6px 0; font-size: 13px; border-top: 1px solid #e1e9f2; padding-top: 6px;}
+.frm-evidence select {margin: 10px 0; width: 100%;}
