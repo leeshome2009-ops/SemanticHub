@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         p.get_by_text(s, exact=True).first.wait_for()
 
     try:
-        p.goto(url, wait_until="networkidle")
+        p.goto(url + "#graph/pay_amount", wait_until="networkidle")
         check("演示环境")
         shot("graph")
         p.locator(".node").filter(has_text="支付客单价").click()

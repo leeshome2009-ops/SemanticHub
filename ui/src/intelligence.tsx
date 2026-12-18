@@ -157,6 +157,9 @@ export function Agent() {
                     <Name a={a} />
                     <small>
                       命中「{obj.match}」 · v{a.version}
+                      {answer.recommended === a.code
+                        ? " · 精确匹配，建议核对"
+                        : ""}
                     </small>
                     {answer.status === "clarify" ? (
                       <button

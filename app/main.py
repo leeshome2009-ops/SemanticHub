@@ -9,6 +9,7 @@ import os
 import secrets
 import time
 from contextlib import asynccontextmanager
+from functools import cached_property
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
@@ -18,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlglot.errors import SqlglotError
 
+from . import browse
 from .analysis import attribute, context
 from .binding import fields
 from .extract import parse
@@ -41,10 +43,11 @@ from .store import (
     publish,
     put,
     read,
+    serve_catalog,
     setup,
     uid,
-    visibility,
 )
+from .store import snapshot as catalog_snapshot
 
 KEY = os.environ.get("HUB_SESSION_KEY", "").encode() or secrets.token_bytes(32)
 USERS = json.loads(os.environ.get("HUB_USERS", "{}"))
@@ -57,7 +60,8 @@ async def lifespan(app):
         raise RuntimeError("请配置 HUB_USERS 或运行演示模式")
     app.state.write_lock = asyncio.Lock()
     setup()
-    yield
+    with serve_catalog():
+        yield
 
 
 app = FastAPI(
@@ -174,10 +178,22 @@ class Scope:
         self.db = db
         self.name, self.id = principal(req)
         self.role = get(db, "roles", self.id)
+        self.demo = DEMO
         check(self.role)
         self.admin = self.id == "admin"
         self.editor = self.id in ("admin", "editor")
-        self.assets, self.edges = visibility(db, self.role)
+
+    @cached_property
+    def view(self):
+        return catalog_snapshot(self.db, self.role)
+
+    @property
+    def assets(self):
+        return self.view.assets
+
+    @property
+    def edges(self):
+        return self.view.edges
 
     def allows(self, a):
         return a["level"] <= self.role["level"] and (
@@ -200,46 +216,31 @@ class Scope:
 async def scope(req: Request):
     # A connection belongs to exactly one request. FastAPI may run the endpoint
     # on a different worker thread from dependency setup or teardown.
-    async with req.app.state.write_lock:
-        with connection() as db:
+    if req.method in {"GET", "HEAD"}:
+        with connection(readonly=True) as db:
             yield Scope(db, req)
+    else:
+        async with req.app.state.write_lock:
+            with connection() as db:
+                yield Scope(db, req)
 
 
 S = Depends(scope, scope="function")
 
 
-@app.get("/api/state")
-def state(s: Scope = S):
-    check(s.id != "agent", "服务身份请使用 Agent API")
-    return {
-        "user": s.name,
-        "role": s.role,
-        "demo": DEMO,
-        "downloadable": bool(DEMO and s.admin and release.is_file()),
-        "assets": [
-            a if s.editor else {k: v for k, v in a.items() if k != "evidence"}
-            for a in s.assets.values()
-        ],
-        "edges": s.edges,
-        "proposals": [p for p in read(s.db, "proposals") if s.visible_proposal(p)]
-        if s.editor
-        else [],
-        "roles": read(s.db, "roles") if s.admin else [],
-        "events": [
-            dict(row)
-            for row in s.db.execute(
-                "SELECT * FROM events ORDER BY rowid DESC LIMIT 200"
-            )
-        ]
-        if s.admin
-        else [],
-    }
+browse.install(app, S, lambda: bool(DEMO and release.is_file()))
 
 
 @app.get("/api/history/{code}")
 def history(code: str, s: Scope = S):
     check(s.admin)
-    return [a for a in read(s.db, "history") if a["code"] == code]
+    return [
+        json.loads(row[0])
+        for row in s.db.execute(
+            "SELECT payload FROM history WHERE json_extract(payload,'$.code')=? ORDER BY rowid DESC",
+            (code,),
+        )
+    ]
 
 
 @app.post("/api/snapshots")
@@ -260,7 +261,7 @@ def snapshot(b: Snapshot, s: Scope = S):
         )
         check(
             not any(
-                k != table.code and k.lower() == table.code.lower() for k in s.assets
+                k != table.code for k in s.view.lower_codes.get(table.code.lower(), ())
             ),
             "忽略大小写后编码重复",
             409,
@@ -310,10 +311,9 @@ def validate(s, a):
         )
     else:
         check(
-            not any(
-                k["code"].casefold() == a["code"].casefold()
-                for k in read(s.db, "assets")
-            ),
+            not s.db.execute(
+                "SELECT 1 FROM assets WHERE id=? COLLATE NOCASE LIMIT 1", (a["code"],)
+            ).fetchone(),
             "资产编码不可用",
             409,
         )
@@ -423,7 +423,9 @@ def register_usage(s, a):
             s.name,
         )
         s.record("登记逆向来源", title)
-    if not any(e["src"] == a["code"] and e["dst"] == key for e in s.edges):
+    if not any(
+        e["src"] == a["code"] and e["dst"] == key for e in s.view.adj.get(a["code"], ())
+    ):
         edge_id = uid()
         put(
             s.db,
@@ -491,7 +493,9 @@ def add_edge(b: Edge, s: Scope = S):
     )
     require(b.label != "派生计算", "请在目标指标中维护上游来源")
     check(
-        not any({e["src"], e["dst"]} == {b.src, b.dst} for e in s.edges),
+        not any(
+            {e["src"], e["dst"]} == {b.src, b.dst} for e in s.view.adj.get(b.src, ())
+        ),
         "两个节点已有关系",
         409,
     )
@@ -531,20 +535,20 @@ def permissions(key: str, b: Role, s: Scope = S):
 
 @app.post("/api/agent/context")
 def lookup(b: Query, s: Scope = S):
-    result = context(b, s.assets, s.edges)
+    result = context(b, s.assets, s.edges, s.view)
     s.record(
         "Agent 检索",
         result["status"]
         + " · "
         + ", ".join(i["metric"]["code"] for i in result["items"]),
     )
-    return result
+    return JSONResponse(result)
 
 
 @app.post("/api/agent/attribution")
 def analyze(b: Attribution, s: Scope = S):
     try:
-        result = attribute(b, s.assets, s.edges)
+        result = attribute(b, s.assets, s.view.adj.get(b.code, ()))
     except ValueError as e:
         raise HTTPException(422, str(e))
     s.record("归因分析", b.code + " · " + b.dimension)
