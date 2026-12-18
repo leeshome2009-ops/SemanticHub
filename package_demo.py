@@ -56,6 +56,7 @@ FILES = [
     "tools/benchmark_browse.py",
     "tests/test_browse.py",
     "docs/performance.md",
+    "docs/SemanticHub-Agent-Team.md",
     "docs/verification/browse.json",
     "app/binding.py",
     "app/extract.py",
