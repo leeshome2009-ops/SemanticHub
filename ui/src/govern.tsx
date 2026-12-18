@@ -46,19 +46,42 @@ import {
   Role,
   match,
   SearchBox,
+  useRead,
+  Pager,
+  type PageResult,
+  type Details,
+  HubContext,
   split,
 } from "./base";
 import { Info } from "./graph";
 
 export function Detail({ code }: { code: string }) {
-  const { all, admin, editor, go, edit } = useHub(),
-    a = all[code];
+  const hub = useHub();
+  const { value, message } = useRead<Details>(
+    "assets/" + encodeURIComponent(code),
+  );
+  if (!value) return <Dialog title="资产详情">{message}</Dialog>;
+  const all = Object.fromEntries(
+    [value.asset, ...value.sources].map((a) => [a.code, a]),
+  );
+  return (
+    <HubContext.Provider value={{ ...hub, all }}>
+      <AssetDetail a={value.asset} />
+    </HubContext.Provider>
+  );
+}
+function AssetDetail({ a }: { a: Asset }) {
+  const { admin, editor, go, edit, toast } = useHub();
+  const code = a.code;
   const [items, set] = useState<Asset[]>([]);
   const [version, select] = useState(0);
   useEffect(() => {
     select(0);
     set([]);
-    if (admin) api("history/" + encodeURIComponent(code)).then(set);
+    if (admin)
+      api("history/" + encodeURIComponent(code))
+        .then(set)
+        .catch((e) => toast(e.message));
   }, [code, admin]);
   if (!a) return null;
   return (
@@ -104,6 +127,7 @@ export function Detail({ code }: { code: string }) {
 }
 export function Editor({ seed = {} }: { seed?: Partial<Asset> }) {
   const { data, all, mutate, go, toast } = useHub();
+  const [chosen, selectSource] = useState<Record<string, Asset>>({});
   const existing = !!seed.version;
   const [kind, pick] = useState<Kind>(seed.kind || "metric"),
     [sources, source] = useState<string[]>(seed.sources || []);
@@ -195,13 +219,13 @@ export function Editor({ seed = {} }: { seed?: Partial<Asset> }) {
         <Field label="业务域 *">
           <input
             name="domain"
-            defaultValue={seed.domain || data.assets[0]?.domain || ""}
+            defaultValue={seed.domain || data.domains[0] || ""}
             list="domains"
             required
             placeholder="选择或输入业务域"
           />
           <datalist id="domains">
-            {Array.from(new Set(data.assets.map((a) => a.domain))).map((d) => (
+            {data.domains.map((d) => (
               <option key={d}>{d}</option>
             ))}
           </datalist>
@@ -270,20 +294,19 @@ export function Editor({ seed = {} }: { seed?: Partial<Asset> }) {
                     key={k}
                     onClick={() => source(sources.filter((x) => x !== k))}
                   >
-                    {all[k]?.name || k} ×
+                    {chosen[k]?.name || all[k]?.name || k} ×
                   </button>
                 ))}
               </div>
               <Picker
                 placeholder="添加来源表或上游指标"
-                set={(k) => source([...sources, k])}
-                list={data.assets.filter(
-                  (a) =>
-                    ["table", "metric"].includes(a.kind) &&
-                    !a.stale &&
-                    a.code !== seed.code &&
-                    !sources.includes(a.code),
-                )}
+                set={(k, a) => {
+                  selectSource({ ...chosen, [k]: a });
+                  source([...sources, k]);
+                }}
+                kind="table,metric"
+                exclude={[...sources, ...(seed.code ? [seed.code] : [])]}
+                active
               />
             </Field>
             <Field label="计算表达式 *" wide>
@@ -349,12 +372,23 @@ export function Catalog() {
     [kind, type] = useState("");
   const fixed =
     page === "metrics" ? "metric" : page === "terms" ? "term" : null;
-  const rows = data.assets.filter(
-    (a) =>
-      (!(fixed || kind) || a.kind === (fixed || kind)) &&
-      (!domain || a.domain === domain) &&
-      match(a, q),
+  const [offset, jump] = useState(0);
+  const size = 20;
+  const { value, message } = useRead<PageResult>(
+    "catalog?" +
+      new URLSearchParams({
+        q,
+        domain,
+        kind: fixed || kind,
+        offset: String(offset),
+        size: String(size),
+      }),
+    q ? 130 : 0,
   );
+  const rows = value?.items || [];
+  useEffect(() => {
+    if (value && offset >= value.total && offset > 0) jump(0);
+  }, [value, offset]);
   return (
     <>
       <Head>
@@ -378,9 +412,21 @@ export function Catalog() {
       </Head>
       <div className="card">
         <div className="tools">
-          <SearchBox value={q} set={set} />
+          <SearchBox
+            value={q}
+            set={(v) => {
+              set(v);
+              jump(0);
+            }}
+          />
           {!fixed && (
-            <select value={kind} onChange={(e) => type(e.target.value)}>
+            <select
+              value={kind}
+              onChange={(e) => {
+                type(e.target.value);
+                jump(0);
+              }}
+            >
               <option value="">全部类型</option>
               {Object.entries(kinds).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -389,13 +435,27 @@ export function Catalog() {
               ))}
             </select>
           )}
-          <select value={domain} onChange={(e) => filter(e.target.value)}>
+          <select
+            value={domain}
+            onChange={(e) => {
+              filter(e.target.value);
+              jump(0);
+            }}
+          >
             <option value="">全部业务域</option>
-            {Array.from(new Set(data.assets.map((a) => a.domain))).map((d) => (
+            {(value?.domains || data.domains).map((d) => (
               <option key={d}>{d}</option>
             ))}
           </select>
-          <small className="right">共 {rows.length} 项资产</small>
+          <small className="right">
+            {value ? "共 " + value.total + " 项资产" : ""}
+          </small>
+          <Pager
+            offset={offset}
+            size={size}
+            total={value?.total}
+            change={jump}
+          />
         </div>
         <div className="overflow">
           <table>
@@ -447,14 +507,30 @@ export function Catalog() {
               ))}
             </tbody>
           </table>
-          {!rows.length && <Empty />}
+          {!value ? message : !rows.length && <Empty />}
         </div>
+        {value && value.total > size && (
+          <div className="browse-foot">
+            <small>
+              显示 {offset + 1}–{offset + rows.length} 项
+            </small>
+            <Pager
+              offset={offset}
+              size={size}
+              total={value.total}
+              change={(next) => {
+                jump(next);
+                document.querySelector("main")?.scrollTo(0, 0);
+              }}
+            />
+          </div>
+        )}
       </div>
     </>
   );
 }
 export function ReviewPanel({ p }: { p: Proposal }) {
-  const { admin, all, edit, mutate, data } = useHub();
+  const { admin, edit, mutate, data } = useHub();
   const [note, set] = useState("");
   const act = (action: string) =>
     mutate(
@@ -462,8 +538,11 @@ export function ReviewPanel({ p }: { p: Proposal }) {
       { action, note },
       action === "approve" ? "审核通过，资产已发布" : "已退回申请",
     );
-  const a = p.asset,
-    prev = all[a.code];
+  const a = p.asset;
+  const { value: current } = useRead<Details>(
+    a.version ? "assets/" + encodeURIComponent(a.code) : "",
+  );
+  const prev = current?.asset;
   return (
     <Dialog title="审核申请" wide>
       <p className="notice">
@@ -591,7 +670,7 @@ function EditRole({ role }: { role: Role }) {
         </select>
       </Field>
       <h4>业务域</h4>
-      {["*", ...new Set(data.assets.map((a) => a.domain))].map((d) => (
+      {["*", ...data.domains].map((d) => (
         <label key={d} className="check">
           <input
             type="checkbox"
@@ -1212,7 +1291,7 @@ export function Sources() {
                 >
                   <Name a={a} />
                   <small>
-                    {a.columns?.length} 个字段　·　v{a.version}　·　
+                    {a.column_count} 个字段　·　v{a.version}　·　
                     {time(a.updated)}
                   </small>
                 </button>

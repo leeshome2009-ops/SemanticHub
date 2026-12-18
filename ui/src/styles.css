@@ -2099,3 +2099,28 @@ details[open] summary {
     font-size: 11px;
   }
 }
+
+.browse-pager, .browse-foot, .graph-pages {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.browse-pager small {white-space:nowrap; margin:0}
+.browse-pager button, .menu .browse-pager button, .finder .browse-pager button {
+  width:auto; font-size:12px; min-height:28px; padding:4px 9px;
+  border:1px solid var(--border); justify-content:center;
+}
+.browse-foot, .graph-pages {justify-content:space-between; padding:9px 18px}
+.browse-foot {border-top:1px solid var(--border)}
+.graph-pages {border-bottom:1px solid var(--border);background:#f8fafc}
+.finder .asset-results {max-height:52vh; overflow:auto}
+.finder .browse-pager, .menu .browse-pager {justify-content:center; padding-top:8px}
+.load-note {display:block;padding:18px}
+@media (max-width:640px){
+  .graph-pages,.browse-foot {justify-content:center;padding:7px;gap:4px}
+}
+
+.relation-search {display:flex;align-items:center;gap:6px;max-width:100%}
+.relation-search input {width:clamp(125px,14vw,200px);height:30px;font-size:12px}
+.relation-search button {padding:4px 8px;min-height:28px;font-size:12px;white-space:nowrap}

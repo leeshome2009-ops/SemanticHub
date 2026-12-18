@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import {
   Plus,
   Minus,
@@ -36,6 +36,11 @@ import {
   Field,
   Dialog,
   download,
+  api,
+  Pager,
+  useRead,
+  type Details,
+  HubContext,
 } from "./base";
 
 export function Info({ a, full = false }: { a: Asset; full?: boolean }) {
@@ -141,19 +146,17 @@ export function Info({ a, full = false }: { a: Asset; full?: boolean }) {
         {!!a.sources?.length && (
           <>
             <h4>依赖来源</h4>
-            {a.sources.map((s) =>
-              all[s] ? (
-                <button
-                  type="button"
-                  className="textlink"
-                  key={s}
-                  onClick={() => inspect(s)}
-                >
-                  {all[s].name}
-                  <ArrowUpRight size={14} />
-                </button>
-              ) : null,
-            )}
+            {a.sources.map((s) => (
+              <button
+                type="button"
+                className="textlink"
+                key={s}
+                onClick={() => inspect(s)}
+              >
+                {all[s]?.name || s}
+                <ArrowUpRight size={14} />
+              </button>
+            ))}
           </>
         )}
         {a.columns && (
@@ -208,8 +211,10 @@ const pair: Record<string, [Kind, Kind] | undefined> = {
   术语解释: ["term", "metric"],
   业务关联: undefined,
 };
-function NewLink({ root }: { root: string }) {
-  const { data, all, mutate } = useHub();
+function NewLink({ item }: { item: Asset }) {
+  const { mutate } = useHub();
+  const root = item.code;
+  const [all, add] = useState<Record<string, Asset>>({ [root]: item });
   const [type, change] = useState("业务关联"),
     [src, setSrc] = useState(root),
     [dst, setDst] = useState(""),
@@ -253,22 +258,24 @@ function NewLink({ root }: { root: string }) {
         <Field label="起点资产">
           <Picker
             asset={all[src]}
-            list={data.assets.filter(
-              (a) =>
-                a.code !== dst && (!pair[type] || a.kind === pair[type]?.[0]),
-            )}
-            set={setSrc}
+            kind={pair[type]?.[0]}
+            exclude={[dst]}
+            set={(k, a) => {
+              add({ ...all, [k]: a });
+              setSrc(k);
+            }}
             placeholder="选择起点"
           />
         </Field>
         <Field label="终点资产">
           <Picker
             asset={all[dst]}
-            list={data.assets.filter(
-              (a) =>
-                a.code !== src && (!pair[type] || a.kind === pair[type]?.[1]),
-            )}
-            set={setDst}
+            kind={pair[type]?.[1]}
+            exclude={[src]}
+            set={(k, a) => {
+              add({ ...all, [k]: a });
+              setDst(k);
+            }}
             placeholder="选择终点"
           />
         </Field>
@@ -304,8 +311,16 @@ function NewLink({ root }: { root: string }) {
     </Dialog>
   );
 }
-function Relation({ e, after }: { e: Edge; after: () => void }) {
-  const { all, admin, mutate } = useHub();
+function Relation({
+  e,
+  after,
+  all,
+}: {
+  e: Edge;
+  after: () => void;
+  all: Record<string, Asset>;
+}) {
+  const { admin, mutate } = useHub();
   const [confirm, ask] = useState(false);
   return (
     <Dialog title="关系详情">
@@ -379,14 +394,20 @@ function layout(
         : 2;
   left.sort((a, b) => rank(a) - rank(b) || other(a).localeCompare(other(b)));
   right.sort((a, b) => (labelOrder[a.label] || 4) - (labelOrder[b.label] || 4));
-  const extra = Array.from(
-    new Set(edges.flatMap((e) => [e.src, e.dst])),
-  ).filter((k) => k !== root && !adj.some((e) => other(e) === k));
+  const direct = new Set(adj.map(other));
+  const firstEdge = new Map<string, Edge>();
+  for (const e of edges)
+    for (const key of [e.src, e.dst])
+      if (!firstEdge.has(key)) firstEdge.set(key, e);
+  const extra = Array.from(firstEdge.keys()).filter(
+    (k) => k !== root && !direct.has(k),
+  );
   const L = left.map(other),
     R = right.map(other);
+  const leftKeys = new Set(L);
   for (const k of extra) {
-    const first = edges.find((e) => e.dst === k || e.src === k)!;
-    (L.includes(first.src) || L.includes(first.dst) ? L : R).push(k);
+    const first = firstEdge.get(k)!;
+    (leftKeys.has(first.src) || leftKeys.has(first.dst) ? L : R).push(k);
   }
   const hasExtra = extra.length > 0;
   const w = Math.max(width, hasExtra ? 960 : 710),
@@ -649,20 +670,57 @@ function Path({
   );
 }
 const types = Object.keys(kinds) as Kind[];
+type GraphPage = {
+  root: string;
+  assets: Asset[];
+  edges: Edge[];
+  connectors: Edge[];
+  more: boolean;
+  size: number;
+  offset: number;
+};
+function Inspector({ code }: { code: string }) {
+  const hub = useHub();
+  const { value, message } = useRead<Details>(
+    "assets/" + encodeURIComponent(code),
+  );
+  if (!value) return message;
+  const all = Object.fromEntries(value.sources.map((a) => [a.code, a]));
+  return (
+    <HubContext.Provider value={{ ...hub, all }}>
+      <Info a={value.asset} />
+    </HubContext.Provider>
+  );
+}
 export default function Graph() {
-  const { focus, go, data, all, admin, dialog, inspect } = useHub();
-  const root = all[focus]
-    ? focus
-    : all.pay_amount
-      ? "pay_amount"
-      : data.assets[0]?.code;
+  const { focus, go, admin, dialog, inspect, toast } = useHub();
+  const [pageOffset, jump] = useState(0);
+  const [query, apply] = useState("");
+  const [filter, show] = useState(false),
+    [hidden, hide] = useState<Kind[]>([]),
+    [degree, depth] = useState(1);
+  const params = new URLSearchParams({
+    root: focus,
+    q: query,
+    hidden: hidden.join(","),
+    depth: String(degree),
+    offset: String(pageOffset),
+    size: "10",
+  });
+  const { value: page, message } = useRead<GraphPage>("graph?" + params);
+  const root = page?.root || "";
+  const all = useMemo(
+    () => Object.fromEntries((page?.assets || []).map((a) => [a.code, a])),
+    [page],
+  );
+  const edges = useMemo(
+    () => (page ? [...page.connectors, ...page.edges] : []),
+    [page],
+  );
   const [selection, select] = useState<string | undefined>(root),
     [panel, setPanel] = useState(true),
     [mode, view] = useState(false),
     [full, expand] = useState(false);
-  const [filter, show] = useState(false),
-    [hidden, hide] = useState<Kind[]>([]),
-    [degree, depth] = useState(1);
   const [zoom, setZoom] = useState(1),
     [offset, pan] = useState({ x: 0, y: 0 }),
     [pos, move] = useState<Record<string, Point>>({}),
@@ -682,6 +740,8 @@ export default function Graph() {
     setZoom(1);
   };
   const focusNode = (k: string) => {
+    jump(0);
+    apply("");
     go("graph", k);
     select(k);
     setPanel(true);
@@ -714,7 +774,21 @@ export default function Graph() {
       reset();
     }
   }, [root]);
-  if (!root)
+  const base = useMemo(
+    () => (root ? layout(root, edges, all, size.w, size.h) : undefined),
+    [root, edges, all, size.w, size.h],
+  );
+  if (!page)
+    return (
+      <>
+        <Head />
+        <div className="card padded">
+          {message}{" "}
+          {focus && <button onClick={() => go("graph")}>返回默认图谱</button>}
+        </div>
+      </>
+    );
+  if (!root || !base)
     return (
       <>
         <Head />
@@ -732,21 +806,12 @@ export default function Graph() {
       </>
     );
   const a = all[selection || ""] || all[root];
-  const allowed = data.edges.filter((e) =>
-    [e.src, e.dst].every((k) => k === root || !hidden.includes(all[k].kind)),
-  );
-  const adjacent = allowed.filter((e) => e.src === root || e.dst === root);
-  const keys = new Set(adjacent.flatMap((e) => [e.src, e.dst]));
-  const edges =
-    degree === 1
-      ? adjacent
-      : allowed.filter((e) => keys.has(e.src) || keys.has(e.dst));
-  const { nodes, scale } = layout(root, edges, all, size.w, size.h);
-  const ratio = scale * zoom;
+  const nodes = { ...base.nodes };
+  const ratio = base.scale * zoom;
   for (const [k, p] of Object.entries(pos))
-    if (nodes[k]) Object.assign(nodes[k], p);
+    if (nodes[k]) nodes[k] = { ...nodes[k], ...p };
   const related = (e: Edge) =>
-    dialog(<Relation e={e} after={() => focusNode(root)} />);
+    dialog(<Relation e={e} all={all} after={() => focusNode(root)} />);
   const begin = (e: React.PointerEvent, k = "") => {
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest(".edge")) return;
@@ -782,13 +847,18 @@ export default function Graph() {
     <div className={"graph-page " + (full ? "fullscreen" : "")}>
       <Head>
         <button
-          onClick={() =>
-            download("语义图谱-" + root + ".json", {
-              center: root,
-              assets: Object.keys(nodes).map((k) => all[k]),
-              edges,
-            })
-          }
+          onClick={async () => {
+            try {
+              params.set("root", root);
+              params.set("export", "true");
+              download(
+                "语义图谱-" + root + ".json",
+                await api("graph?" + params),
+              );
+            } catch (e: any) {
+              toast(e.message);
+            }
+          }}
         >
           <Download size={16} />
           导出图谱
@@ -796,7 +866,7 @@ export default function Graph() {
         {admin && (
           <button
             className="primary"
-            onClick={() => dialog(<NewLink root={root} />)}
+            onClick={() => dialog(<NewLink item={all[root]} />)}
           >
             <Plus size={18} />
             新建关系
@@ -806,13 +876,14 @@ export default function Graph() {
       <div className="graph-card card">
         <div className="graph-main">
           <div className="graph-bar">
-            <Picker asset={all[root]} list={data.assets} set={focusNode} />
+            <Picker asset={all[root]} set={focusNode} />
             <div className="degree">
               <Layers size={16} />
               <select
                 aria-label="关系深度"
                 value={degree}
                 onChange={(e) => {
+                  jump(0);
                   depth(+e.target.value);
                   reset();
                 }}
@@ -841,6 +912,7 @@ export default function Graph() {
                           type="checkbox"
                           checked={!hidden.includes(k)}
                           onChange={() => {
+                            jump(0);
                             hide(
                               hidden.includes(k)
                                 ? hidden.filter((x) => x !== k)
@@ -853,7 +925,14 @@ export default function Graph() {
                         {kinds[k].name}
                       </label>
                     ))}
-                    <button className="textlink" onClick={() => hide([])}>
+                    <button
+                      className="textlink"
+                      onClick={() => {
+                        jump(0);
+                        hide([]);
+                        reset();
+                      }}
+                    >
                       恢复全部
                     </button>
                   </div>
@@ -885,6 +964,63 @@ export default function Graph() {
               {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
             </button>
           </div>
+          {(query || page.more || pageOffset > 0) && (
+            <div className="graph-pages">
+              <form
+                className="relation-search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  apply(
+                    String(new FormData(e.currentTarget).get("q") || "").trim(),
+                  );
+                  jump(0);
+                  reset();
+                }}
+              >
+                <input
+                  aria-label="搜索关联资产"
+                  name="q"
+                  maxLength={200}
+                  placeholder="名称、编码、关系类型"
+                  defaultValue={query}
+                />
+                <button type="submit">查找</button>
+                {query && (
+                  <button
+                    type="button"
+                    className="textlink"
+                    onClick={() => {
+                      jump(0);
+                      apply("");
+                      reset();
+                    }}
+                  >
+                    清除
+                  </button>
+                )}
+              </form>
+              <small>
+                {page.edges.length
+                  ? pageOffset +
+                    1 +
+                    "–" +
+                    (pageOffset + page.edges.length) +
+                    " 条关系"
+                  : "暂无匹配关系"}
+                {page.connectors.length ? " · 已补全中心路径" : ""}
+              </small>
+              <Pager
+                offset={pageOffset}
+                size={page.size}
+                more={page.more}
+                change={(n) => {
+                  jump(n);
+                  select(root);
+                  reset();
+                }}
+              />
+            </div>
+          )}
           {mode ? (
             <div className="overflow">
               <table>
@@ -897,7 +1033,7 @@ export default function Graph() {
                   </tr>
                 </thead>
                 <tbody>
-                  {edges.map((e) => (
+                  {page.edges.map((e) => (
                     <tr key={e.id}>
                       <td>
                         <button
@@ -1069,7 +1205,7 @@ export default function Graph() {
               </button>
             </div>
             <div className="panel-content" key={a.code}>
-              <Info a={a} />
+              <Inspector code={a.code} />
             </div>
             <div className="panel-actions">
               <button onClick={() => inspect(a.code)}>

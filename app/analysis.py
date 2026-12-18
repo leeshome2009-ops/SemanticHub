@@ -25,63 +25,124 @@ def dimension_fields(asset, sources):
     return mapped
 
 
-def context(q: Query, assets, edges):
-    def norm(s):
-        return re.sub(r"[\s_-]+", "", s.casefold())
+def _norm(s):
+    return re.sub(r"[\s_-]+", "", s.casefold())
 
-    question = norm(q.question)
-    valid = {k: a for k, a in assets.items() if not a["stale"]}
-    terms = {}
-    for e in edges:
-        if e["label"] == "术语解释" and e["src"] in valid:
-            terms.setdefault(e["dst"], []).append(valid[e["src"]])
-    # Restrict explicit BI topic / dataset questions to visible member metrics.
-    scopes = {
-        k
-        for k, a in valid.items()
-        if a["kind"] in {"topic", "dataset"}
-        and any(
-            norm(n) and norm(n) in question
-            for n in [a["name"], k, *a.get("aliases", [])]
-        )
-    }
-    members = {
-        e["src"]: e["dst"]
-        for e in edges
-        if e["dst"] in scopes
-        and e["label"] in ("主题引用", "数据集引用")
-        and e["src"] in valid
-    }
-    candidates = []
-    for k, a in valid.items():
-        if scopes and k not in members:
-            continue
-        if a["kind"] != "metric" or (q.code and k != q.code):
-            continue
-        names = [a["name"], k, *a["aliases"]]
-        for t in terms.get(k, []):
-            names.extend([t["name"], *t.get("aliases", [])])
-        matches = [n for n in names if norm(n) and norm(n) in question]
-        if q.code:
-            matches = [k]
-        if matches:
-            best = max(matches, key=lambda n: len(norm(n)))
-            candidates.append((a, best))
-    if not candidates and not q.code:
-        candidates = [
-            (valid[k], valid[target]["name"]) for k, target in members.items()
+
+class TermIndex:
+    """Match normalized substrings without re-scanning the full catalog per question."""
+
+    def __init__(self, assets, edges):
+        self.trie = {}
+        self.topics = {}
+        self.rank = {k: i for i, k in enumerate(assets)}
+
+        def add(source, metric=None):
+            a = assets[source]
+            if a["stale"]:
+                return
+            # Only metrics and explicit BI scopes match by technical code.
+            names = [a["name"]]
+            if metric is None or metric == source:
+                names.append(source)
+            for name in (*names, *a.get("aliases", ())):
+                token = _norm(name)
+                if not token:
+                    continue
+                node = self.trie
+                for c in token:
+                    node = node.setdefault(c, {})
+                node.setdefault(None, []).append((source, metric, name))
+
+        for k, a in assets.items():
+            if a["kind"] == "metric":
+                add(k, k)
+            elif a["kind"] in {"topic", "dataset"}:
+                add(k)
+        for e in edges:
+            if e["label"] == "术语解释":
+                add(e["src"], e["dst"])
+            elif e["label"] in ("主题引用", "数据集引用"):
+                self.topics.setdefault(e["dst"], []).append(e["src"])
+
+    def hits(self, question):
+        seen = set()
+        for start in range(len(question)):
+            node = self.trie
+            for i in range(start, len(question)):
+                node = node.get(question[i])
+                if node is None:
+                    break
+                if None in node and id(node) not in seen:
+                    seen.add(id(node))
+                    yield from node[None]
+
+    def match(self, question, code, assets):
+        scopes = {}
+        best = {}
+
+        def valid(k):
+            return k in assets and not assets[k]["stale"]
+
+        for source, target, name in self.hits(question):
+            if not valid(source):
+                continue
+            if target is None:
+                scopes[source] = None
+            elif (
+                not code
+                and valid(target)
+                and assets[target]["kind"] == "metric"
+                and (target not in best or len(_norm(name)) > len(_norm(best[target])))
+            ):
+                best[target] = name
+        if code and valid(code) and assets[code]["kind"] == "metric":
+            best[code] = code
+        if scopes:
+            members = {
+                k: topic
+                for topic in scopes
+                for k in self.topics.get(topic, ())
+                if valid(k) and assets[k]["kind"] == "metric"
+            }
+            best = {k: v for k, v in best.items() if k in members}
+            if not best and not code:
+                best = {k: assets[t]["name"] for k, t in members.items()}
+        # Suppress a shorter phrase embedded in another hit, but keep separately
+        # requested measures and all ambiguous matches for the same phrase.
+        tokens = {k: _norm(v) for k, v in best.items()}
+        unique = set(tokens.values())
+        keep = {
+            m
+            for m in unique
+            if not any(
+                m != n and m in n and m not in question.replace(n, "") for n in unique
+            )
+        }
+        return [
+            (assets[k], best[k])
+            for k in sorted(best, key=self.rank.get)
+            if tokens[k] in keep
         ]
-    # suppress '支付金额' inside '净支付金额', unless requested separately
-    candidates = [
-        (a, m)
-        for a, m in candidates
-        if not any(
-            norm(m) != norm(n)
-            and norm(m) in norm(n)
-            and norm(m) not in question.replace(norm(n), "")
-            for _, n in candidates
-        )
+
+
+def context(q: Query, assets, edges, view=None):
+    if view is None:
+        from .browse import View
+
+        view = View(assets, edges)
+    question = _norm(q.question)
+    candidates = view.terms.match(question, q.code, assets)
+    valid = assets
+    # A unique exact name/code match can guide clarification, never authorize execution.
+    exact = [
+        a["code"]
+        for a, _ in candidates
+        if question in (_norm(a["name"]), _norm(a["code"]))
     ]
+    recommended = exact[0] if len(candidates) > 1 and len(exact) == 1 else None
+    if recommended:
+        candidates.sort(key=lambda hit: hit[0]["code"] != recommended)
 
     def describe(asset):
         return {
@@ -121,14 +182,10 @@ def context(q: Query, assets, edges):
                 queue.extend(valid[key].get("sources", []))
 
         links = []
-        for e in edges:
-            if (
-                a["code"] not in (e["src"], e["dst"])
-                or e["src"] not in valid
-                or e["dst"] not in valid
-            ):
-                continue
+        for e in view.adj.get(a["code"], ()):
             other = valid[e["dst"] if a["code"] == e["src"] else e["src"]]
+            if other["stale"]:
+                continue
             links.append(
                 {
                     **e,
@@ -154,6 +211,7 @@ def context(q: Query, assets, edges):
         "status": status,
         "items": result,
         "matched_count": len(candidates),
+        "recommended": recommended,
         "question": q.question,
         "guidance": {
             "no_match": "未找到可用口径，请补充已发布指标名或同义词。",

@@ -1,5 +1,6 @@
 import {
   createContext,
+  useLayoutEffect,
   useContext,
   useState,
   useEffect,
@@ -104,6 +105,7 @@ export const sections = [
 export type Page = (typeof sections)[number]["items"][number][0];
 export type Kind = keyof typeof kinds;
 export type Asset = {
+  column_count?: number;
   code: string;
   kind: Kind;
   name: string;
@@ -164,6 +166,9 @@ export type Proposal = {
   reviewer?: string;
 };
 export type Data = {
+  total: number;
+  pending: number;
+  domains: string[];
   user: string;
   role: Role;
   demo: boolean;
@@ -197,11 +202,18 @@ export type Hub = {
 };
 export const HubContext = createContext<Hub>(null!);
 export const useHub = () => useContext(HubContext);
+const displayDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Shanghai",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 export function time(t: string, full = true) {
-  return t
-    ? new Date(t)
-        .toLocaleString("sv-SE", { timeZone: "Asia/Shanghai" })
-        .slice(0, full ? 16 : 10)
+  const date = new Date(t);
+  return t && !Number.isNaN(date.valueOf())
+    ? displayDate.format(date).slice(0, full ? 16 : 10)
     : "—";
 }
 export function split(s: string) {
@@ -223,9 +235,11 @@ export async function api(
   path: string,
   body?: any,
   method = body ? "POST" : "GET",
+  signal?: AbortSignal,
 ) {
   const r = await fetch("/api/" + path, {
     method,
+    signal,
     headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -428,19 +442,175 @@ export function Code({ text }: { text: string }) {
     </div>
   );
 }
+export type PageResult = {
+  items: Asset[];
+  total: number;
+  domains: string[];
+  offset: number;
+  size: number;
+};
+export type Details = { asset: Asset; sources: Asset[] };
+
+// Cancel obsolete searches, and never render a response for another identity or path.
+export function useRead<T>(path: string, delay = 0) {
+  const { data } = useHub();
+  const key = JSON.stringify([data.user, data.role.id, path]);
+  const [last, save] = useState<{ key: string; value?: T; error?: string }>();
+  const [attempt, retry] = useState(0);
+  useLayoutEffect(() => {
+    if (!path) return;
+    const c = new AbortController();
+    const run = () =>
+      api(path, undefined, "GET", c.signal)
+        .then((value) => {
+          if (!c.signal.aborted) save({ key, value });
+        })
+        .catch((e) => {
+          if (!c.signal.aborted) save({ key, error: e.message });
+        });
+    const t = delay ? window.setTimeout(run, delay) : undefined;
+    if (!delay) void run();
+    return () => {
+      clearTimeout(t);
+      c.abort();
+    };
+  }, [key, data, attempt]);
+  const current = key === last?.key ? last : undefined;
+  const message = current?.error ? (
+    <div className="notice warning" role="alert">
+      {current.error}{" "}
+      <button type="button" onClick={() => retry((i) => i + 1)}>
+        重试
+      </button>
+    </div>
+  ) : (
+    <small className="load-note" role="status">
+      正在加载…
+    </small>
+  );
+  return { value: current?.value, message };
+}
+
+export function Pager({
+  offset,
+  size,
+  total,
+  change,
+  more,
+}: {
+  offset: number;
+  size: number;
+  total?: number;
+  change: (x: number) => void;
+  more?: boolean;
+}) {
+  if (!offset && !(more ?? (total || 0) > size)) return null;
+  return (
+    <div className="browse-pager">
+      <button
+        type="button"
+        aria-label="上一页"
+        disabled={!offset}
+        onClick={() => change(Math.max(0, offset - size))}
+      >
+        上一页
+      </button>
+      <small>
+        第 {1 + Math.floor(offset / size)}{" "}
+        {total != null ? "/ " + Math.max(1, Math.ceil(total / size)) : ""} 页
+      </small>
+      <button
+        type="button"
+        aria-label="下一页"
+        disabled={!(more ?? offset + size < (total ?? 0))}
+        onClick={() => change(offset + size)}
+      >
+        下一页
+      </button>
+    </div>
+  );
+}
+
+export function Results({
+  list,
+  choose,
+  selected,
+  kind = "",
+  exclude = [],
+  active = false,
+}: {
+  list?: Asset[];
+  choose: (a: Asset) => void;
+  selected?: string;
+  kind?: string;
+  exclude?: string[];
+  active?: boolean;
+}) {
+  const [q, set] = useState(""),
+    [offset, jump] = useState(0);
+  const size = 20;
+  const path =
+    "catalog?" +
+    new URLSearchParams({
+      q,
+      offset: String(offset),
+      size: String(size),
+      kind,
+      exclude: exclude.join(","),
+      active: String(active),
+    });
+  const { value, message } = useRead<PageResult>(list ? "" : path, q ? 130 : 0);
+  const local = list?.filter((a) => match(a, q));
+  const rows = local?.slice(offset, offset + size) || value?.items;
+  return (
+    <>
+      <SearchBox
+        value={q}
+        set={(v) => {
+          jump(0);
+          set(v);
+        }}
+        auto
+      />
+      <div className="asset-results">
+        {rows
+          ? rows.map((a) => (
+              <button type="button" key={a.code} onClick={() => choose(a)}>
+                <Name a={a} />
+                {a.code === selected && <Check size={16} />}
+              </button>
+            ))
+          : message}
+        {rows?.length === 0 && <Empty />}
+      </div>
+      <Pager
+        offset={offset}
+        total={local?.length ?? value?.total}
+        size={size}
+        change={jump}
+      />
+    </>
+  );
+}
+
 export function Picker({
   asset,
   set,
   list,
+  kind,
+  exclude,
+  active,
   placeholder = "定位资产",
 }: {
   asset?: Asset;
-  set: (s: string) => void;
-  list: Asset[];
+  set: (s: string, item: Asset) => void;
+  list?: Asset[];
+  kind?: string;
+  exclude?: string[];
+  active?: boolean;
   placeholder?: string;
 }) {
-  const [open, show] = useState(false),
-    [q, search] = useState("");
+  const [open, show] = useState(false);
   return (
     <div className="picker dropdown">
       <button type="button" className="pick-button" onClick={() => show(!open)}>
@@ -458,26 +628,17 @@ export function Picker({
         <>
           <div className="dismiss" onClick={() => show(false)} />
           <div className="menu">
-            <SearchBox value={q} set={search} auto />
-            <div>
-              {list
-                .filter((a) => match(a, q))
-                .map((a) => (
-                  <button
-                    type="button"
-                    key={a.code}
-                    onClick={() => {
-                      set(a.code);
-                      show(false);
-                      search("");
-                    }}
-                  >
-                    <Name a={a} />
-                    {a.code === asset?.code && <Check size={16} />}
-                  </button>
-                ))}
-              {!list.some((a) => match(a, q)) && <Empty />}
-            </div>
+            <Results
+              list={list}
+              selected={asset?.code}
+              kind={kind}
+              exclude={exclude}
+              active={active}
+              choose={(a) => {
+                set(a.code, a);
+                show(false);
+              }}
+            />
           </div>
         </>
       )}
