@@ -6,6 +6,8 @@
 
 [资产目录和语义图谱性能验证与升级](docs/performance.md)包含分页与关系搜索说明、同机压测数据、WAL 备份方法和前后端升级步骤。已有部署请同步重建前端。
 
+[SemanticHub 智能体团队手册](docs/SemanticHub-Agent-Team.md)提供五个角色的可复制指令、协作流程、权限建议和验收模板。
+
 ## 本次更新
 
 - [FineReport FRM 解析](docs/frm.md)支持隐藏与嵌套页签、报表块、图表引用、参数合并和字段血缘。打开「逆向解析 → FineReport → FRM 示例」即可试用[合成表单](examples/finereport.frm)。
