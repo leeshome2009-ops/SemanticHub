@@ -9,7 +9,6 @@ import {
   CircleHelp,
   Check,
   LogOut,
-  ArrowRight,
   ClipboardCheck,
 } from "lucide-react";
 import {
@@ -21,11 +20,10 @@ import {
   sections,
   api,
   Dialog,
-  SearchBox,
-  Name,
-  Avatar,
+  Results,
   Empty,
-  match,
+  useRead,
+  Avatar,
 } from "./base";
 import Graph from "./graph";
 import {
@@ -44,26 +42,46 @@ import { Agent, Analysis } from "./intelligence";
 import "./styles.css";
 function readHash() {
   const [p, k] = location.hash.slice(1).split("/");
-  return { p: (p || "graph") as Page, k: k || "" };
+  try {
+    return { p: (p || "graph") as Page, k: decodeURIComponent(k || "") };
+  } catch {
+    return { p: "graph" as Page, k: "" };
+  }
 }
 function Finder() {
-  const { data, go } = useHub();
-  const [q, set] = useState("");
-  const rows = data.assets.filter((a) => match(a, q));
+  const { go } = useHub();
   return (
     <Dialog title="搜索语义资产">
-      <SearchBox value={q} set={set} auto />
       <div className="finder">
-        {rows.map((a) => (
-          <button key={a.code} onClick={() => go("graph", a.code)}>
-            <Name a={a} />
-            <small>{a.domain}</small>
-            <ArrowRight size={14} />
-          </button>
-        ))}
-        {!rows.length && <Empty />}
+        <Results choose={(a) => go("graph", a.code)} />
       </div>
     </Dialog>
+  );
+}
+function PageState({ children }: { children: React.ReactNode }) {
+  const hub = useHub();
+  const needed = [
+    "review",
+    "audit",
+    "init",
+    "sources",
+    "agent",
+    "analysis",
+  ].includes(hub.page);
+  const path = needed
+    ? "state?" + new URLSearchParams({ view: hub.page, focus: hub.focus })
+    : "";
+  const { value, message } = useRead<Data>(path);
+  const all = React.useMemo(
+    () => Object.fromEntries((value?.assets || []).map((a) => [a.code, a])),
+    [value],
+  );
+  if (!needed) return children;
+  if (!value) return message;
+  return (
+    <HubContext.Provider value={{ ...hub, all, data: value }}>
+      {children}
+    </HubContext.Provider>
   );
 }
 function Help() {
@@ -127,13 +145,13 @@ function App() {
     close();
     open(false);
     navigate({ p, k });
-    location.hash = p + (k ? "/" + k : "");
+    location.hash = p + (k ? "/" + encodeURIComponent(k) : "");
     document.querySelector("main")?.scrollTo(0, 0);
   };
   const reload = async () => {
     try {
-      const state = await api("state");
-      if (!location.hash && state.role.id === "admin" && !state.assets.length) {
+      const state = await api("state?view=shell");
+      if (!location.hash && state.role.id === "admin" && !state.total) {
         location.hash = "init";
         navigate({ p: "init", k: "" });
       }
@@ -294,13 +312,13 @@ function App() {
                     className={p === page ? "active" : ""}
                     onClick={() => {
                       go(p);
-                      if (["audit", "review", "roles"].includes(p)) reload();
+                      if (p === "roles") reload();
                     }}
                   >
                     <Icon size={18} />
                     <span>{n}</span>
-                    {p === "review" && !!pending.length && (
-                      <em>{pending.length}</em>
+                    {p === "review" && !!data.pending && (
+                      <em>{data.pending}</em>
                     )}
                   </button>
                 ))}
@@ -352,13 +370,13 @@ function App() {
                 onClick={() => toggle(menu === "bell" ? "" : "bell")}
               >
                 <Bell size={19} />
-                {!!pending.length && <i />}
+                {!!data.pending && <i />}
               </button>
               {menu === "bell" && (
                 <>
                   <div className="dismiss" onClick={close} />
                   <div className="menu notifications">
-                    <h4>待办通知 · {pending.length}</h4>
+                    <h4>待办通知 · {data.pending}</h4>
                     {pending.slice(0, 6).map((p) => (
                       <button
                         key={p.id}
@@ -371,7 +389,7 @@ function App() {
                         {p.asset.name} 待审核
                       </button>
                     ))}
-                    {!pending.length && <Empty>暂无新通知</Empty>}
+                    {!data.pending && <Empty>暂无新通知</Empty>}
                     {editor && (
                       <button className="textlink" onClick={() => go("review")}>
                         进入审核中心
@@ -427,28 +445,30 @@ function App() {
               )}
             </div>
           </header>
-          <main key={page + route.k}>
-            {page === "init" ? (
-              <Initialize />
-            ) : page === "releases" ? (
-              <Releases />
-            ) : page === "graph" ? (
-              <Graph />
-            ) : page === "agent" ? (
-              <Agent />
-            ) : page === "analysis" ? (
-              <Analysis />
-            ) : page === "review" ? (
-              <ReviewList />
-            ) : page === "sources" ? (
-              <Sources />
-            ) : page === "extract" ? (
-              <Reverse />
-            ) : page === "roles" || page === "audit" ? (
-              <Admin />
-            ) : (
-              <Catalog />
-            )}
+          <main key={JSON.stringify([page, route.k, data.user, data.role.id])}>
+            <PageState>
+              {page === "init" ? (
+                <Initialize />
+              ) : page === "releases" ? (
+                <Releases />
+              ) : page === "graph" ? (
+                <Graph />
+              ) : page === "agent" ? (
+                <Agent />
+              ) : page === "analysis" ? (
+                <Analysis />
+              ) : page === "review" ? (
+                <ReviewList />
+              ) : page === "sources" ? (
+                <Sources />
+              ) : page === "extract" ? (
+                <Reverse />
+              ) : page === "roles" || page === "audit" ? (
+                <Admin />
+              ) : (
+                <Catalog />
+              )}
+            </PageState>
           </main>
         </div>
       </div>

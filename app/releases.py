@@ -6,7 +6,6 @@ import time
 from contextlib import asynccontextmanager
 from datetime import date
 from decimal import Decimal
-from types import SimpleNamespace
 from typing import Annotated, Literal
 
 from fastapi import HTTPException, Request
@@ -15,7 +14,7 @@ from pydantic import Field, model_validator
 from . import bridge
 from .bootstrap import Code, Role, Short, effective, fingerprint, norm, require
 from .model import Contract
-from .store import connection, get, now, put, uid, visibility
+from .store import connection, get, now, put, snapshot, uid
 
 ID = Annotated[str, Field(pattern=r"^[0-9a-f]{20}$")]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -63,8 +62,8 @@ class Query(Period):
     filters: dict[Code, list[Short]] = Field(default={}, max_length=8)
 
 
-def manifest(s, code):
-    metric = s.assets.get(code)
+def manifest(view, code):
+    metric = view.assets.get(code)
     require(
         metric and metric["kind"] == "metric" and not metric["stale"],
         "指标不可用或上游待复核",
@@ -74,7 +73,7 @@ def manifest(s, code):
         len(metric["sources"]) == 1,
         "仅接受一个已审核事实表，可将复杂关联封装为受控视图",
     )
-    table = s.assets[metric["sources"][0]]
+    table = view.assets[metric["sources"][0]]
     require(
         table["kind"] == "table" and re.fullmatch(rf"{IDENT}[.]{IDENT}", table["code"]),
         "请绑定 schema.table 格式的事实表",
@@ -114,9 +113,7 @@ def manifest(s, code):
     dimensions = {}
     evidence = []
     versions = {code: metric["version"], table["code"]: table["version"]}
-    for a in sorted(s.assets.values(), key=lambda x: x["code"]):
-        if code not in a.get("targets", {}):
-            continue
+    for a in sorted(view.targets.get(code, ()), key=lambda x: x["code"]):
         require(
             not a["stale"] and a["targets"][code] == metric["version"],
             "关联维度或业务知识版本过期，请在原批次中复核",
@@ -185,11 +182,7 @@ def head(s, code):
 def ensure_current(s, record):
     # A new restrictive dependency may be invisible to the caller. Check against
     # the complete catalog, without disclosing any hidden object on failure.
-    catalog = s
-    if not s.admin:
-        catalog = SimpleNamespace(
-            assets=visibility(s.db, get(s.db, "roles", "admin"))[0]
-        )
+    catalog = s.view if s.admin else snapshot(s.db, get(s.db, "roles", "admin"))
     try:
         current = manifest(catalog, record["spec"]["metric"])
     except HTTPException:
@@ -368,7 +361,7 @@ def proof(response, spec):
 def validate_request(s, b):
     spec = b.model_dump(mode="json")
     spec["audience"] = sorted(set(b.audience))
-    current = manifest(s, b.metric)
+    current = manifest(s.view, b.metric)
     require(b.fingerprint == current["fingerprint"], "口径已变化，请刷新", 409)
     base = head(s, b.metric)
     if b.restore_of:
@@ -427,14 +420,16 @@ def install(app, scope):
                 yield s
 
     @app.get("/api/releases")
-    async def listing(req: Request):
-        async with transaction(req) as s:
+    def listing(req: Request):
+        with connection(readonly=True) as db:
+            s = scope(db, req)
+            require(s.admin, NOT_ALLOWED, 403)
             candidates = []
             for m in s.assets.values():
                 if m["kind"] != "metric":
                     continue
                 try:
-                    candidates.append(manifest(s, m["code"]))
+                    candidates.append(manifest(s.view, m["code"]))
                 except HTTPException as error:
                     candidates.append(
                         {
@@ -469,8 +464,9 @@ def install(app, scope):
             }
 
     @app.get("/api/agent/releases/{metric}")
-    async def capabilities(metric: str, req: Request):
-        async with transaction(req, False) as s:
+    def capabilities(metric: str, req: Request):
+        with connection(readonly=True) as db:
+            s = scope(db, req)
             return contract(s, metric)
 
     async def perform(req, b, action, key="", note=""):

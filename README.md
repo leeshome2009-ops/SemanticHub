@@ -4,6 +4,8 @@
 
 前端使用 React、TypeScript 和 Vite。FastAPI 提供同源静态站点和 JSON API。SQLite 保存资产版本、审核单、授权、关系和操作日志。图谱使用有向边记录依赖、引用、分析维度、计算因子和业务影响。当前以一至二度查询为主，单独部署图数据库并非启动条件。
 
+[资产目录和语义图谱性能验证与升级](docs/performance.md)包含分页与关系搜索说明、同机压测数据、WAL 备份方法和前后端升级步骤。已有部署请同步重建前端。
+
 ## 本次更新
 
 - [FineReport FRM 解析](docs/frm.md)支持隐藏与嵌套页签、报表块、图表引用、参数合并和字段血缘。打开「逆向解析 → FineReport → FRM 示例」即可试用[合成表单](examples/finereport.frm)。

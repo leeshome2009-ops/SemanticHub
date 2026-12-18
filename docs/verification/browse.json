@@ -1,0 +1,232 @@
+{
+  "baseline_commit": "1b392cc98fd5360ed0f066e1cf778408865a54b1",
+  "baseline": {
+    "startup_ms": 606.8,
+    "state": {
+      "n": 10,
+      "median_ms": 1025.05,
+      "p95_ms": 1089.37,
+      "first_ms": 1130.52,
+      "body_bytes": 16574585
+    },
+    "context": {
+      "n": 10,
+      "median_ms": 334.27,
+      "p95_ms": 382.01,
+      "first_ms": 354.75,
+      "body_bytes": 4446
+    },
+    "parallel_8": {
+      "n": 8,
+      "median_ms": 7275.42,
+      "p95_ms": 9537.49,
+      "wall_ms": 9544.74
+    },
+    "browser": {
+      "catalog": {
+        "n": 3,
+        "median_ms": 5314.4,
+        "p95_ms": 6018.8,
+        "elements": 5825
+      },
+      "graph": {
+        "n": 3,
+        "median_ms": 1850.6,
+        "p95_ms": 2123.1,
+        "elements": 9
+      },
+      "hub": {
+        "n": 3,
+        "median_ms": 8406.7,
+        "p95_ms": 9243,
+        "elements": 5804
+      },
+      "switch_资产目录": {
+        "n": 3,
+        "median_ms": 4532,
+        "p95_ms": 5470.2
+      },
+      "switch_语义图谱": {
+        "n": 3,
+        "median_ms": 300.3,
+        "p95_ms": 325.4
+      }
+    }
+  },
+  "perf/catalog-graph": {
+    "startup_ms": 826.7,
+    "state?view=shell": {
+      "n": 10,
+      "median_ms": 1.54,
+      "p95_ms": 3.71,
+      "first_ms": 3.68,
+      "body_bytes": 520
+    },
+    "catalog": {
+      "n": 10,
+      "median_ms": 1.45,
+      "p95_ms": 1.64,
+      "first_ms": 2.08,
+      "body_bytes": 4089
+    },
+    "graph?root=m05802": {
+      "n": 10,
+      "median_ms": 1.45,
+      "p95_ms": 1.61,
+      "first_ms": 1.97,
+      "body_bytes": 2811
+    },
+    "graph?root=fact.sales": {
+      "n": 10,
+      "median_ms": 1.38,
+      "p95_ms": 1.48,
+      "first_ms": 1.47,
+      "body_bytes": 6941
+    },
+    "graph?root=m05802&depth=2": {
+      "n": 10,
+      "median_ms": 1.48,
+      "p95_ms": 4.13,
+      "first_ms": 1.53,
+      "body_bytes": 7130
+    },
+    "state": {
+      "n": 10,
+      "median_ms": 61.27,
+      "p95_ms": 71.35,
+      "first_ms": 116.73,
+      "body_bytes": 16574585
+    },
+    "context": {
+      "n": 10,
+      "median_ms": 2.68,
+      "p95_ms": 6.34,
+      "first_ms": 11.67,
+      "body_bytes": 4465
+    },
+    "parallel_8": {
+      "n": 8,
+      "median_ms": 8.47,
+      "p95_ms": 10.09,
+      "wall_ms": 15.52
+    },
+    "browser": {
+      "catalog": {
+        "n": 3,
+        "median_ms": 431.9,
+        "p95_ms": 501,
+        "elements": 20
+      },
+      "graph": {
+        "n": 3,
+        "median_ms": 387.3,
+        "p95_ms": 450.1,
+        "elements": 9
+      },
+      "hub": {
+        "n": 3,
+        "median_ms": 429.4,
+        "p95_ms": 453.9,
+        "elements": 11
+      },
+      "switch_资产目录": {
+        "n": 3,
+        "median_ms": 76.6,
+        "p95_ms": 77.4
+      },
+      "switch_语义图谱": {
+        "n": 3,
+        "median_ms": 68,
+        "p95_ms": 78.2
+      }
+    }
+  },
+  "feat/semantic-runtime-v2": {
+    "startup_ms": 931.7,
+    "state?view=shell": {
+      "n": 10,
+      "median_ms": 1.48,
+      "p95_ms": 3.25,
+      "first_ms": 3.6,
+      "body_bytes": 519
+    },
+    "catalog": {
+      "n": 10,
+      "median_ms": 1.29,
+      "p95_ms": 2.28,
+      "first_ms": 1.56,
+      "body_bytes": 4089
+    },
+    "graph?root=m05802": {
+      "n": 10,
+      "median_ms": 1.31,
+      "p95_ms": 1.8,
+      "first_ms": 1.9,
+      "body_bytes": 2811
+    },
+    "graph?root=fact.sales": {
+      "n": 10,
+      "median_ms": 1.53,
+      "p95_ms": 2.22,
+      "first_ms": 1.53,
+      "body_bytes": 6941
+    },
+    "graph?root=m05802&depth=2": {
+      "n": 10,
+      "median_ms": 1.46,
+      "p95_ms": 2.36,
+      "first_ms": 1.67,
+      "body_bytes": 7130
+    },
+    "state": {
+      "n": 10,
+      "median_ms": 32.4,
+      "p95_ms": 89.85,
+      "first_ms": 140.01,
+      "body_bytes": 16574584
+    },
+    "context": {
+      "n": 10,
+      "median_ms": 3.99,
+      "p95_ms": 11.19,
+      "first_ms": 14.1,
+      "body_bytes": 3499
+    },
+    "parallel_8": {
+      "n": 8,
+      "median_ms": 6.63,
+      "p95_ms": 8.18,
+      "wall_ms": 14.26
+    },
+    "browser": {
+      "catalog": {
+        "n": 3,
+        "median_ms": 470.8,
+        "p95_ms": 500.2,
+        "elements": 20
+      },
+      "graph": {
+        "n": 3,
+        "median_ms": 343.1,
+        "p95_ms": 363.7,
+        "elements": 9
+      },
+      "hub": {
+        "n": 3,
+        "median_ms": 384.3,
+        "p95_ms": 457,
+        "elements": 11
+      },
+      "switch_资产目录": {
+        "n": 3,
+        "median_ms": 80.9,
+        "p95_ms": 84.9
+      },
+      "switch_语义图谱": {
+        "n": 3,
+        "median_ms": 65.7,
+        "p95_ms": 65.9
+      }
+    }
+  }
+}
